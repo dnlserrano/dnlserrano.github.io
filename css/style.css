@@ -25,9 +25,13 @@ html[data-theme="dark"] {
     --glow: rgba(230, 180, 80, 0.07);
     --radius: 10px;
     --radius-sm: 6px;
-    --font-body: "Alegreya", Georgia, "Times New Roman", serif;
-    --font-display: "EB Garamond", Georgia, "Times New Roman", serif;
+    --font-body: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+        Consolas, "Liberation Mono", "Courier New", monospace;
+    --font-display: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+        Consolas, "Liberation Mono", "Courier New", monospace;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+        Consolas, "Liberation Mono", "Courier New", monospace;
+    --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
         Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
@@ -79,8 +83,8 @@ body {
     background-attachment: fixed;
     color: var(--fg);
     font-family: var(--font-body);
-    font-size: 20px;
-    line-height: 1.65;
+    font-size: 18px;
+    line-height: 1.7;
     -webkit-font-smoothing: antialiased;
     overflow-wrap: break-word;
 }
@@ -296,18 +300,18 @@ img {
     margin: 0;
     color: var(--fg-strong);
     font-family: var(--font-display);
-    font-size: clamp(2.35rem, 7vw, 4.35rem);
+    font-size: clamp(2rem, 6vw, 3.5rem);
     font-weight: 700;
-    line-height: 1.02;
-    letter-spacing: -0.015em;
+    line-height: 1.06;
+    letter-spacing: -0.045em;
 }
 
 .hero-lede {
-    max-width: 44ch;
+    max-width: 56ch;
     margin: 14px 0 22px;
     color: var(--fg);
-    font-size: clamp(1.05rem, 2.2vw, 1.22rem);
-    line-height: 1.5;
+    font-size: clamp(0.98rem, 1.9vw, 1.08rem);
+    line-height: 1.65;
 }
 
 .breadcrumb {
@@ -440,9 +444,10 @@ img {
     display: block;
     color: var(--fg-strong);
     font-family: var(--font-display);
-    font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+    font-size: clamp(1.05rem, 2.1vw, 1.3rem);
     font-weight: 700;
-    line-height: 1.14;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
     transition: color 0.15s ease;
 }
 
@@ -456,8 +461,8 @@ img {
     margin-top: 3px;
     color: var(--muted);
     font-family: var(--font-body);
-    font-size: 0.98rem;
-    line-height: 1.35;
+    font-size: 0.88rem;
+    line-height: 1.45;
 }
 
 .essay-thumb {
@@ -485,7 +490,7 @@ img {
 
 .essay-header .essay-title,
 .page-header .page-title {
-    font-size: clamp(2.15rem, 6.5vw, 3.75rem);
+    font-size: clamp(1.85rem, 5.2vw, 3rem);
 }
 
 .essay-header .essay-subtitle,
@@ -493,9 +498,9 @@ img {
     margin: 12px 0 0;
     color: var(--fg);
     font-family: var(--font-body);
-    font-size: clamp(1.12rem, 2.3vw, 1.35rem);
+    font-size: clamp(0.98rem, 2vw, 1.1rem);
     font-style: italic;
-    line-height: 1.45;
+    line-height: 1.55;
 }
 
 .essay-header .essay-meta {
@@ -531,8 +536,9 @@ img {
 /* Prose ----------------------------------------------------------------- */
 
 .prose {
-    font-size: clamp(1.04rem, 2.4vw, 1.25rem);
-    line-height: 1.7;
+    font-size: clamp(1.02rem, 2.3vw, 1.14rem);
+    line-height: 1.8;
+    letter-spacing: -0.005em;
 }
 
 .prose > *:first-child {
@@ -573,21 +579,21 @@ img {
 }
 
 .prose h1 {
-    font-size: clamp(1.7rem, 4vw, 2.15rem);
+    font-size: clamp(1.45rem, 3.5vw, 1.9rem);
 }
 
 .prose h2 {
     padding-bottom: 0.35rem;
     border-bottom: 1px solid var(--border);
-    font-size: clamp(1.45rem, 3.5vw, 1.85rem);
+    font-size: clamp(1.3rem, 3vw, 1.65rem);
 }
 
 .prose h3 {
-    font-size: clamp(1.25rem, 3vw, 1.5rem);
+    font-size: clamp(1.15rem, 2.6vw, 1.35rem);
 }
 
 .prose h4 {
-    font-size: 1.18rem;
+    font-size: 1.12rem;
 }
 
 .prose ul,
@@ -628,20 +634,23 @@ img {
 }
 
 .prose code {
-    padding: 0.12em 0.36em;
-    border: 1px solid var(--border);
+    padding: 0.1em 0.36em;
+    border: 1px solid var(--border-strong);
+    border-left: 2px solid var(--accent);
     border-radius: 4px;
     background: var(--code-bg);
-    color: var(--fg-strong);
-    font-family: var(--font-mono);
-    font-size: 0.82em;
+    color: var(--accent);
+    font-family: var(--font-code);
+    font-size: 0.84em;
+    font-weight: 500;
 }
 
 .prose pre,
 .highlight {
     max-width: 100%;
     overflow-x: auto;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
+    border-left: 3px solid var(--accent);
     border-radius: var(--radius-sm);
     background: var(--code-bg);
     -webkit-overflow-scrolling: touch;
@@ -655,14 +664,15 @@ img {
 .prose pre code,
 .highlight code {
     display: block;
-    padding: 1rem 1.05rem;
+    padding: 0.95rem 1rem;
     border: 0;
     border-radius: 0;
     background: transparent;
     color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    line-height: 1.55;
+    font-family: var(--font-code);
+    font-size: 0.8rem;
+    font-weight: 400;
+    line-height: 1.6;
     tab-size: 2;
     white-space: pre;
 }
@@ -671,14 +681,19 @@ img {
     margin: 1.5rem 0;
 }
 
-.highlight pre {
-    margin: 0;
-    border: 0;
-    background: transparent;
-}
-
-.highlight code {
-    padding: 1rem 1.05rem;
+.highlight::before {
+    content: attr(data-lang);
+    display: block;
+    padding: 0.38rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    line-height: 1.5;
+    text-transform: uppercase;
 }
 
 .prose img {
@@ -1009,7 +1024,7 @@ img {
     }
 
     .prose {
-        font-size: 1.03rem;
+        font-size: 1rem;
     }
 
     .prose iframe {

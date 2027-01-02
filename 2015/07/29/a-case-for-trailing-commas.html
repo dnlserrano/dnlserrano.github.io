@@ -28,7 +28,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&amp;family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/syntax.css">
     <script>
@@ -123,14 +123,14 @@
 <ul>
 <li>By using trailing commas, reorganizing lines in multi-line literals becomes way easier than when you're not using them.</li>
 </ul>
-<pre class="highlight"><code class="language-ruby"><span class="no">MY_HASH_WITH_VALUES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<pre class="highlight" data-lang="ruby"><code class="language-ruby"><span class="no">MY_HASH_WITH_VALUES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="ss">:first_value</span><span class="w">  </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
 <span class="w">  </span><span class="ss">:third_value</span><span class="w">  </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
 <span class="w">  </span><span class="ss">:second_value</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">2</span>
 <span class="p">}</span>
 </code></pre>
 <p>Now imagine you want to change line 2 with line 3, of the hash key-values. In Sublime (yes, still at it :sadface:) I simply have to do <code>Ctrl + Cmd + Up</code>, <code>Ctrl + Cmd + Down</code> to move a line up and down. But I would still have to go and add a trailing comma to line 2 and remove the one from line 3 (if I consistently choose to follow the style of not using trailing commas).</p>
-<pre class="highlight"><code class="language-ruby"><span class="c1"># move lines around</span>
+<pre class="highlight" data-lang="ruby"><code class="language-ruby"><span class="c1"># move lines around</span>
 <span class="no">MY_HASH_WITH_VALUES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="ss">:first_value</span><span class="w">  </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
 <span class="w">  </span><span class="ss">:second_value</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
@@ -141,7 +141,7 @@
 <li>Multi-selection of words/expressions also becomes easier.</li>
 </ul>
 <p>Another useful functionality that Sublime offers out-of-the-box is the multi-selection of words/terms (<code>Cmd + D</code>). For instance, if I wanted to turn the previous integer values into symbols (for some weird reason), I could not use the trailing comma (<code>,</code>) as the &quot;compass character&quot; (i.e., the character used to get to the integers), because in that way I would only be able to select the commas on the first two key-values.</p>
-<pre class="highlight"><code class="language-ruby"><span class="c1"># multi selection</span>
+<pre class="highlight" data-lang="ruby"><code class="language-ruby"><span class="c1"># multi selection</span>
 <span class="no">MY_HASH_WITH_VALUES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="ss">:first_value</span><span class="w">  </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="c1"># changed</span>
 <span class="w">  </span><span class="ss">:third_value</span><span class="w">  </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">:</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="c1"># changed</span>
@@ -152,7 +152,7 @@
 <ul>
 <li>Git diffs become cleaner</li>
 </ul>
-<pre class="highlight"><code class="language-ruby"><span class="c1"># multi selection</span>
+<pre class="highlight" data-lang="ruby"><code class="language-ruby"><span class="c1"># multi selection</span>
 <span class="no">MY_HASH_WITH_VALUES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="ss">:first_value</span><span class="w">  </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
 <span class="w">  </span><span class="ss">:third_value</span><span class="w">  </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>

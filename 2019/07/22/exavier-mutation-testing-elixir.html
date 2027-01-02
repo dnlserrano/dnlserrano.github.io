@@ -28,7 +28,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&amp;family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/syntax.css">
     <script>
@@ -105,12 +105,12 @@
 <h1>What is mutation testing?</h1>
 <p>Let's take a step back and discuss what exactly all of this is. Mutation testing is a software testing technique to ensure quality in your tests whereby one runs the same set of unit tests multiple times, making different small changes (mutations) to the source code under test each time. The intuition behind it is easy: if the same green tests you had continue to be green after you've applied the mutations on the original source code, then something must be off.</p>
 <p>Consider the following example of a simple <code>even?/1</code> function that checks if a given number is even:</p>
-<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">HelloWorld</span><span class="w"> </span><span class="k">do</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">HelloWorld</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">even?</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="n">rem</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span>
 <span class="k">end</span>
 </code></pre>
 <p>We could think of adding this simple test:</p>
-<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">HelloWorldTest</span><span class="w"> </span><span class="k">do</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">HelloWorldTest</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="kn">use</span><span class="w"> </span><span class="nc">ExUnit.Case</span><span class="p">,</span><span class="w"> </span><span class="ss">async</span><span class="p">:</span><span class="w"> </span><span class="no">true</span>
 
 <span class="w">  </span><span class="na">@subject</span><span class="w"> </span><span class="nc">HelloWorld</span>
@@ -122,14 +122,14 @@
 </code></pre>
 <p>With this, we're testing a basic case of an even number. Good, right?</p>
 <p>Imagine we now <em>mutate</em> the original code to the following:</p>
-<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">HelloWorld</span><span class="w"> </span><span class="k">do</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">HelloWorld</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">even?</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="n">rem</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="c1"># == replaced by &gt;=</span>
 <span class="k">end</span>
 </code></pre>
 <p>Our test will still be green given <code>rem(2, 2)</code> yields <code>0</code>, which is of course still <em>greater than or equal to</em> (<code>&gt;=</code>) <code>0</code>.</p>
 <p>This is what we refer to as a &quot;live mutant&quot;. Code is changed, but the test still passes. For each test you run, which will contain a given mutation, you register if it passed (generated a live mutant) or failed (mutant is successfully killed). This will be important for actually using mutation testing in practice, which I will address later on in this post.</p>
 <p>So, we changed our source code, and the test still passes. This says something about our tests. In this case in particular, it tells us we're not considering a scenario in which, the remainder of 2 being greater than 0, the return of the function should be <code>false</code> rather than <code>true</code>. If you think about what it means for a second, turns out we forgot to test the &quot;odd cases&quot;:</p>
-<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">HelloWorldTest</span><span class="w"> </span><span class="k">do</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">HelloWorldTest</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="kn">use</span><span class="w"> </span><span class="nc">ExUnit.Case</span><span class="p">,</span><span class="w"> </span><span class="ss">async</span><span class="p">:</span><span class="w"> </span><span class="no">true</span>
 
 <span class="w">  </span><span class="na">@subject</span><span class="w"> </span><span class="nc">HelloWorld</span>
@@ -163,7 +163,7 @@
 <p>I've implemented the ideas of mutation testing into an Elixir library I called <a href="https://github.com/dnlserrano/exavier"><code>exavier</code></a>. Its goal is to provide a full-blown mutation testing framework (think <code>ex_unit</code> for mutation testing with much worse performance and code quality at this point in time). You can run a set of mutation tests by doing:</p>
 <p><code>mix exavier.test</code></p>
 <p>The output would be something like the following:</p>
-<pre class="highlight"><code class="language-text">......................
+<pre class="highlight" data-lang="text"><code class="language-text">......................
 
 (...)
 

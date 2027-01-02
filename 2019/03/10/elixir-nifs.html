@@ -28,7 +28,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&amp;family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/syntax.css">
     <script>
@@ -106,7 +106,7 @@
 <p>To interact with C code from Elixir using NIFs (Native Implemented Functions), you'll want to use <a href="http://erlang.org/doc/man/erl_nif.html"><code>erl_nif</code></a>, the C library developed by the Erlang team to marshall/unmarshall Erlang terms back and forth into/from C-land.</p>
 <h1>Hello World</h1>
 <p>The &quot;Hello World&quot; example goes something like this. On the C side:</p>
-<pre class="highlight"><code class="language-c"><span class="cm">/* helloworld.c */</span>
+<pre class="highlight" data-lang="c"><code class="language-c"><span class="cm">/* helloworld.c */</span>
 
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;erl_nif.h&gt;</span>
 
@@ -124,11 +124,11 @@
 <span class="n">ERL_NIF_INIT</span><span class="p">(</span><span class="n">Elixir</span><span class="p">.</span><span class="n">HelloWorld</span><span class="p">,</span><span class="w"> </span><span class="n">nif_funcs</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
 </code></pre>
 <p>Compile it to <code>helloworld.so</code> with:</p>
-<pre class="highlight"><code class="language-sh">cc<span class="w"> </span>-fPIC<span class="w"> </span>-I<span class="nv">$ERL_ROOT</span>/include<span class="w"> </span>-dynamiclib<span class="w"> </span>-undefined<span class="w"> </span>dynamic_lookup<span class="w"> </span>-o<span class="w"> </span>helloworld.so<span class="w"> </span>helloworld.c
+<pre class="highlight" data-lang="sh"><code class="language-sh">cc<span class="w"> </span>-fPIC<span class="w"> </span>-I<span class="nv">$ERL_ROOT</span>/include<span class="w"> </span>-dynamiclib<span class="w"> </span>-undefined<span class="w"> </span>dynamic_lookup<span class="w"> </span>-o<span class="w"> </span>helloworld.so<span class="w"> </span>helloworld.c
 </code></pre>
 <p><em>Note: <code>$ERL_ROOT</code> is used here to tell your C compiler where Erlang is installed in your machine. I've used <code>homebrew</code> to install Erlang, so it is under <code>/usr/local/lib/erlang/erts-10.2.3/</code>.</em></p>
 <p>On the Elixir side:</p>
-<pre class="highlight"><code class="language-elixir"><span class="c1"># helloworld.ex</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="c1"># helloworld.ex</span>
 
 <span class="kd">defmodule</span><span class="w"> </span><span class="nc">HelloWorld</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="c1"># when module is loaded, load NIFs</span>
@@ -147,7 +147,7 @@
 <span class="k">end</span>
 </code></pre>
 <p>Then run it with:</p>
-<pre class="highlight"><code class="language-elixir"><span class="err">$</span><span class="o">&gt;</span><span class="w"> </span><span class="n">iex</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="err">$</span><span class="o">&gt;</span><span class="w"> </span><span class="n">iex</span>
 <span class="n">iex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="s2">&quot;helloworld.ex&quot;</span>
 <span class="p">[</span><span class="nc">HelloWorld</span><span class="p">]</span>
 <span class="n">iex</span><span class="o">&gt;</span><span class="w"> </span><span class="nc">HelloWorld</span><span class="o">.</span><span class="n">hello</span><span class="p">()</span>
@@ -156,7 +156,7 @@
 <p>And there you have it, a &quot;Hello World&quot; from the other side. The force is strong among us.</p>
 <h1>FFmpeg</h1>
 <p>Now, for FFmpeg, it gets a bit trickier. We will need to know what to look for. For this toy example we will want to get info that is available when we run <code>ffprobe</code>, which ships with <code>ffmpeg</code> and allows to get some metadata info on a given video file.</p>
-<pre class="highlight"><code class="language-sh">$&gt;<span class="w"> </span>ffprobe<span class="w"> </span>sample.mp4
+<pre class="highlight" data-lang="sh"><code class="language-sh">$&gt;<span class="w"> </span>ffprobe<span class="w"> </span>sample.mp4
 ffprobe<span class="w"> </span>version<span class="w"> </span><span class="m">4</span>.1<span class="w"> </span>Copyright<span class="w"> </span><span class="o">(</span>c<span class="o">)</span><span class="w"> </span><span class="m">2007</span>-2018<span class="w"> </span>the<span class="w"> </span>FFmpeg<span class="w"> </span>developers
 <span class="w">  </span>built<span class="w"> </span>with<span class="w"> </span>Apple<span class="w"> </span>LLVM<span class="w"> </span>version<span class="w"> </span><span class="m">8</span>.0.0<span class="w"> </span><span class="o">(</span>clang-800.0.42.1<span class="o">)</span>
 <span class="w">  </span>configuration:<span class="w"> </span>--prefix<span class="o">=</span>/usr/local/Cellar/ffmpeg/4.1_6<span class="w"> </span>--enable-shared<span class="w"> </span>--enable-pthreads<span class="w"> </span>--enable-version3<span class="w"> </span>--enable-hardcoded-tables<span class="w"> </span>--enable-avresample<span class="w"> </span>--cc<span class="o">=</span>clang<span class="w"> </span>--host-cflags<span class="o">=</span>-I/System/Library/Frameworks/JavaVM.framework/Versions/Current/Headers/<span class="w"> </span>--host-ldflags<span class="o">=</span><span class="w"> </span>--enable-ffplay<span class="w"> </span>--enable-gnutls<span class="w"> </span>--enable-gpl<span class="w"> </span>--enable-libaom<span class="w"> </span>--enable-libbluray<span class="w"> </span>--enable-libmp3lame<span class="w"> </span>--enable-libopus<span class="w"> </span>--enable-librubberband<span class="w"> </span>--enable-libsnappy<span class="w"> </span>--enable-libtesseract<span class="w"> </span>--enable-libtheora<span class="w"> </span>--enable-libvorbis<span class="w"> </span>--enable-libvpx<span class="w"> </span>--enable-libx264<span class="w"> </span>--enable-libx265<span class="w"> </span>--enable-libxvid<span class="w"> </span>--enable-lzma<span class="w"> </span>--enable-libfontconfig<span class="w"> </span>--enable-libfreetype<span class="w"> </span>--enable-frei0r<span class="w"> </span>--enable-libass<span class="w"> </span>--enable-libopencore-amrnb<span class="w"> </span>--enable-libopencore-amrwb<span class="w"> </span>--enable-libopenjpeg<span class="w"> </span>--enable-librtmp<span class="w"> </span>--enable-libspeex<span class="w"> </span>--enable-videotoolbox<span class="w"> </span>--disable-libjack<span class="w"> </span>--disable-indev<span class="o">=</span>jack<span class="w"> </span>--enable-libaom<span class="w"> </span>--enable-libsoxr
@@ -197,7 +197,7 @@ Input<span class="w"> </span><span class="c1">#0, mov,mp4,m4a,3gp,3g2,mj2, from 
 <p><em>Note: The sample video and accompanying code can be found <a href="https://github.com/dnlserrano/ffbindings/">here</a>.</em></p>
 <p>At the bottom there, you can see that we have 4 streams (<code>#0:0</code> through <code>#0:3</code>). We're going to try and get that same information by calling the C code directly, instead of shelling out to call <code>ffprobe</code> itself.</p>
 <p>So let's start with our Elixir code and get that out of the way. The hardest part is going to happen next, with the C code!</p>
-<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">FFbindings</span><span class="w"> </span><span class="k">do</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">FFbindings</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="na">@on_load</span><span class="w"> </span><span class="ss">:load_nifs</span>
 
 <span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">load_nifs</span><span class="w"> </span><span class="k">do</span>
@@ -230,7 +230,7 @@ Input<span class="w"> </span><span class="c1">#0, mov,mp4,m4a,3gp,3g2,mj2, from 
 <li><code>const ERL_NIF_TERM argv[]</code>, containing each of the arguments passed to our NIF from the Elixir side</li>
 </ul>
 <p>You can see it in action here:</p>
-<pre class="highlight"><code class="language-c"><span class="cp">#define MAXBUFLEN 1024</span>
+<pre class="highlight" data-lang="c"><code class="language-c"><span class="cp">#define MAXBUFLEN 1024</span>
 
 <span class="k">static</span><span class="w"> </span><span class="n">ERL_NIF_TERM</span>
 <span class="nf">ffmpeg_get_file_info</span><span class="p">(</span><span class="n">ErlNifEnv</span><span class="w"> </span><span class="o">*</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">argv</span><span class="p">[])</span><span class="w"> </span><span class="p">{</span>
@@ -254,7 +254,7 @@ Input<span class="w"> </span><span class="c1">#0, mov,mp4,m4a,3gp,3g2,mj2, from 
 </ul>
 <p><em>Note: Follow the entire code <a href="https://github.com/dnlserrano/ffbindings/blob/master/ffbindings.c">here</a>.</em></p>
 <p>Next, we'll want to, after some sanity checks, build the <em>map</em> where we'll store the video metadata. I'll skip the validations for the sake of brevity and move right on to extracting the video format:</p>
-<pre class="highlight"><code class="language-c"><span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">fileinfo</span><span class="p">;</span>
+<pre class="highlight" data-lang="c"><code class="language-c"><span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">fileinfo</span><span class="p">;</span>
 <span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">key</span><span class="p">;</span>
 <span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">val</span><span class="p">;</span>
 
@@ -272,14 +272,14 @@ Input<span class="w"> </span><span class="c1">#0, mov,mp4,m4a,3gp,3g2,mj2, from 
 <li>the value is given by using <code>libavformat</code> (part of FFmpeg) to fetch the format name (present in <code>av_context-&gt;iformat-&gt;long_name</code> <a href="https://github.com/FFmpeg/FFmpeg/blob/release/4.1/libavformat/avformat.h#L1344-L1349">[1]</a> <a href="https://github.com/FFmpeg/FFmpeg/blob/release/4.1/libavformat/avformat.h#L640-L645">[2]</a>)</li>
 </ul>
 <p>At this point we would see the following if we were to return <code>fileinfo</code> back to Erlang and end this here:</p>
-<pre class="highlight"><code class="language-elixir"><span class="n">iex</span><span class="o">&gt;</span><span class="w"> </span><span class="nc">FFbindings</span><span class="o">.</span><span class="n">file_info</span><span class="p">(</span><span class="s2">&quot;bunny.mp4&quot;</span><span class="p">)</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="n">iex</span><span class="o">&gt;</span><span class="w"> </span><span class="nc">FFbindings</span><span class="o">.</span><span class="n">file_info</span><span class="p">(</span><span class="s2">&quot;bunny.mp4&quot;</span><span class="p">)</span>
 <span class="p">%{</span>
 <span class="w">  </span><span class="s1">&#39;format&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">&#39;QuickTime / MOV&#39;</span>
 <span class="p">}</span>
 </code></pre>
 <p>But we're not done yet. 😈</p>
 <p>We'd still like to, similar to what we saw before, get specific information for each one of the existing <em>streams</em> in the video. For that, we can iterate <code>av_context-&gt;streams</code> and fetch the needed info from each of those streams.</p>
-<pre class="highlight"><code class="language-c"><span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">streams</span><span class="p">[</span><span class="n">av_context</span><span class="o">-&gt;</span><span class="n">nb_streams</span><span class="p">];</span>
+<pre class="highlight" data-lang="c"><code class="language-c"><span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">streams</span><span class="p">[</span><span class="n">av_context</span><span class="o">-&gt;</span><span class="n">nb_streams</span><span class="p">];</span>
 
 <span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
 <span class="k">for</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">av_context</span><span class="o">-&gt;</span><span class="n">nb_streams</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -295,7 +295,7 @@ Input<span class="w"> </span><span class="c1">#0, mov,mp4,m4a,3gp,3g2,mj2, from 
 <span class="p">}</span>
 </code></pre>
 <p>You can see it's pretty much the same thing as before, aside from the fact that we now need to use a somewhat esoteric function from FFmpeg to get the type correctly, but that's a minor detail. Building the Erlang terms (i.e., <em>charlists</em>) from C <code>char*</code>s is the same. Storing the key-value pair in the new <code>stream</code> <em>map</em> (one for each stream) is also analogous.</p>
-<pre class="highlight"><code class="language-c"><span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">streams</span><span class="p">[</span><span class="n">av_context</span><span class="o">-&gt;</span><span class="n">nb_streams</span><span class="p">];</span>
+<pre class="highlight" data-lang="c"><code class="language-c"><span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">streams</span><span class="p">[</span><span class="n">av_context</span><span class="o">-&gt;</span><span class="n">nb_streams</span><span class="p">];</span>
 
 <span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
 <span class="k">for</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">av_context</span><span class="o">-&gt;</span><span class="n">nb_streams</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -311,7 +311,7 @@ Input<span class="w"> </span><span class="c1">#0, mov,mp4,m4a,3gp,3g2,mj2, from 
 <p>In the end, we create an Erlang <em>list</em> of streams and add it to the <code>fileinfo</code> metadata <em>map</em> for the video.</p>
 <p>In <a href="https://github.com/dnlserrano/ffbindings/blob/master/ffbindings.c">the full code snippet</a> you can also check how you could extract the duration of each stream (with some very questionable C floating point to integer arithmetic), and present that to the user as well.</p>
 <p>Gluing it all together, you get something like this:</p>
-<pre class="highlight"><code class="language-elixir"><span class="n">iex</span><span class="o">&gt;</span><span class="w"> </span><span class="nc">FFbindings</span><span class="o">.</span><span class="n">file_info</span><span class="p">(</span><span class="s2">&quot;sample.mp4&quot;</span><span class="p">)</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="n">iex</span><span class="o">&gt;</span><span class="w"> </span><span class="nc">FFbindings</span><span class="o">.</span><span class="n">file_info</span><span class="p">(</span><span class="s2">&quot;sample.mp4&quot;</span><span class="p">)</span>
 <span class="p">%{</span>
 <span class="w">  </span><span class="s1">&#39;format&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">&#39;QuickTime / MOV&#39;</span><span class="p">,</span>
 <span class="w">  </span><span class="s1">&#39;streams&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">[</span>

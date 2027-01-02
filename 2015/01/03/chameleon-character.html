@@ -28,7 +28,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&amp;family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/syntax.css">
     <script>
@@ -105,7 +105,7 @@
 <p>It all started around 4 p.m. in the afternoon of December 29th. It was a typical day at <a href="http://www.talkdesk.com/">Talkdesk</a>. But a <code>gf</code>, followed by a <code>gm origin/master</code> (I use <a href="https://github.com/sorin-ionescu/prezto/blob/master/modules/git/alias.zsh">aliases</a> courtesy of <a href="https://github.com/sorin-ionescu/prezto">prezto</a>) would change it all.</p>
 <p>After merging, I ran our front-end specs and got way too many errors. I started discussing with <a href="https://twitter.com/quimrstorres">@quimrstorres</a> possible reasons for it to have happened as I happened to know he had been messing around with <code>master</code> not long before the <em>strange event</em>.</p>
 <p>We quickly realized something must be very off for that to be happening. I finally narrowed my search down to one file (bare with me, I don't recall exactly how, but an error of some sort must have happened which allowed me to track that file). The line was this one:</p>
-<pre class="highlight"><code class="language-javascript"><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">_</span><span class="p">.</span><span class="nx">isUndefined</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">collection</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<pre class="highlight" data-lang="javascript"><code class="language-javascript"><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">_</span><span class="p">.</span><span class="nx">isUndefined</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">collection</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
 </code></pre>
 <p>Now, comes the weird part. I have been using <a href="http://www.sublimetext.com/">Sublime</a> as my main text editor (since I am yet to be converted to Vimism — or <a href="https://www.youtube.com/watch?v=S76pHIYx3ik">The Church of Emacs</a> for that matter) and I had been getting weird syntax errors in Ruby <em>near</em> curly braces. I actually thought the error involved the curly braces themselves (some weird encoding I was inadvertently feeding Sublime with).</p>
 <p>I would (wait for it...) <em>carefully re-write</em> my curly braces (and some characters near them, mostly spaces) and everything would then work as expected. I didn't know why this was happening in the first place or how I was being able to solve it, but <em>careful re-write</em> could not be the answer.</p>
@@ -128,7 +128,7 @@
 <li><code>shift + (right) option + 9</code> (for the closing curly brace, present in the snippet that caused all this)</li>
 </ol>
 <p>I looked for a way to solve this permanently in OSX and found <a href="http://superuser.com/a/142573">this stackoverflow answer</a>. Basically, you just add the following key-bind to your <code>~/Library/KeyBindings/DefaultKeyBinding.dict</code> file (you might not have one yet):</p>
-<pre class="highlight"><code class="language-text">{
+<pre class="highlight" data-lang="text"><code class="language-text">{
 &quot;~ &quot; = (&quot;insertText:&quot;, &quot; &quot;);
 }
 </code></pre>

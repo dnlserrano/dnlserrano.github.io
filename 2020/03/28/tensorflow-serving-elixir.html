@@ -28,7 +28,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&amp;family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/syntax.css">
     <script>
@@ -105,19 +105,19 @@
 <p>Since I'm more interested in Computer Vision problems, I looked for something easy to start with. <a href="https://tfhub.dev/">Tensorflow Hub</a> seemed like a good starting point, but I ended up going for a pre-trained handwritten digits model I found <a href="https://github.com/EN10/KerasMNIST">on GitHub</a> in <a href="https://en.wikipedia.org/wiki/Hierarchical_Data_Format">HDF5</a> (<code>.h5</code>), trained on the well-known <a href="https://en.wikipedia.org/wiki/MNIST_database">MNIST dataset</a>.</p>
 <p><img src="/img/tensorflow-serving-elixir/mnist.png" alt="" /></p>
 <p>In order to serve a model via Tensorflow Serving though, we need to use the <a href="https://www.tensorflow.org/guide/saved_model">SavedModel format</a>, &quot;a complete TensorFlow program, including weights and computation.&quot; Converting a Keras-saved HDF5 model to the SavedModel format is as simple as <a href="https://www.tensorflow.org/tutorials/keras/save_and_load#hdf5_format">loading it</a> and then <a href="https://www.tensorflow.org/tutorials/keras/save_and_load#savedmodel_format">saving it in the desired format</a>. Once that's done, we're ready to run the model in TF Serving. In Python land:</p>
-<pre class="highlight"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
+<pre class="highlight" data-lang="python"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
 
 <span class="n">model</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">keras</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="s1">&#39;cnn.h5&#39;</span><span class="p">)</span>
 <span class="n">tf</span><span class="o">.</span><span class="n">saved_model</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s1">&#39;digits/1/&#39;</span><span class="p">)</span>
 </code></pre>
 <p>Then just run it with:</p>
-<pre class="highlight"><code class="language-bash">docker<span class="w"> </span>run<span class="w"> </span>-p<span class="w"> </span><span class="m">8501</span>:8501<span class="w"> </span>-p<span class="w"> </span><span class="m">8500</span>:8500<span class="w"> </span><span class="se">\</span>
+<pre class="highlight" data-lang="bash"><code class="language-bash">docker<span class="w"> </span>run<span class="w"> </span>-p<span class="w"> </span><span class="m">8501</span>:8501<span class="w"> </span>-p<span class="w"> </span><span class="m">8500</span>:8500<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--mount<span class="w"> </span><span class="nv">type</span><span class="o">=</span>bind,source<span class="o">=</span>/path/to/digits,target<span class="o">=</span>/models/digits<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="nv">MODEL_NAME</span><span class="o">=</span>digits<span class="w"> </span>-t<span class="w"> </span>tensorflow/serving<span class="w"> </span><span class="p">&amp;</span>
 </code></pre>
 <p>In this case, I'm exposing both the REST and the gRPC interfaces.</p>
 <p>If you go to <a href="http://localhost:8501/v1/models/digits/versions/1/metadata"><code>http://localhost:8501/v1/models/digits/versions/1/metadata</code></a>, you should see something like the following:</p>
-<pre class="highlight"><code class="language-javascript"><span class="p">{</span>
+<pre class="highlight" data-lang="javascript"><code class="language-javascript"><span class="p">{</span>
 <span class="w">  </span><span class="s2">&quot;model_spec&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="s2">&quot;name&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;digits&quot;</span><span class="p">,</span>
 <span class="w">    </span><span class="s2">&quot;signature_name&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span><span class="p">,</span>
@@ -193,9 +193,9 @@
 <span class="p">}</span>
 </code></pre>
 <p>This should match what you see when inspecting the model via <code>saved_model_cli</code>:</p>
-<pre class="highlight"><code class="language-text">saved_model_cli show --dir digits/1 --tag_set serve --signature_def serving_default
+<pre class="highlight" data-lang="text"><code class="language-text">saved_model_cli show --dir digits/1 --tag_set serve --signature_def serving_default
 </code></pre>
-<pre class="highlight"><code class="language-text">The given SavedModel SignatureDef contains the following input(s):
+<pre class="highlight" data-lang="text"><code class="language-text">The given SavedModel SignatureDef contains the following input(s):
   inputs[&#39;conv2d_1_input&#39;] tensor_info:
       dtype: DT_FLOAT
       shape: (-1, 28, 28, 1)
@@ -214,7 +214,7 @@ Method name is: tensorflow/serving/predict
 <p>For the Elixir implementation of gRPC, I went with <a href="https://github.com/elixir-grpc/grpc"><code>elixir-grpc/grpc</code></a> by another great one from the Elixir community, <a href="https://github.com/tony612">Tony Han</a>. Since he has done work on <code>elixir-grpc/grpc</code>, associated with the feedback I had from the aforementioned post about <a href="https://github.com/tony612/protobuf-elixir"><code>protobuf-elixir</code></a>, choosing this project for generating Elixir code from Protobufs didn't seem like a bad idea. And it wasn't! More on that next.</p>
 <p>Tensorflow and TF Serving provide great out-of-the-box APIs for Python based on the different language-agnostic Protobufs. One such case of that are the <a href="https://github.com/tensorflow/serving/blob/master/tensorflow_serving/apis/prediction_service_pb2_grpc.py">prediction APIs</a> based on <a href="https://github.com/tensorflow/serving/blob/master/tensorflow_serving/apis/prediction_service.proto"><code>prediction_service.proto</code></a>. After I <a href="https://github.com/dnlserrano/tensorflow-serving-grpc-python-example/blob/master/tfserving_grpc_py/app.py">experimented with it in Python</a>, given the lower barrier for prototyping, I was confident it should be simple enough to replicate a similar interaction in Elixir (provided the gods of gRPC and HTTP/2 had worked in my favour - Tony Han, creator of <code>grpc-elixir/grpc</code> and <a href="https://github.com/essen">Loïc Hoguin</a>, creator of <a href="https://github.com/ninenines/cowboy"><code>cowboy</code></a> did 🙏).</p>
 <p>I generated the Elixir code given the necessary Protobufs (under <code>protos/</code>):</p>
-<pre class="highlight"><code class="language-bash">protoc<span class="w"> </span>--elixir_out<span class="o">=</span><span class="nv">plugins</span><span class="o">=</span>grpc:./lib/messages<span class="w"> </span><span class="se">\</span>
+<pre class="highlight" data-lang="bash"><code class="language-bash">protoc<span class="w"> </span>--elixir_out<span class="o">=</span><span class="nv">plugins</span><span class="o">=</span>grpc:./lib/messages<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>protos/tensorflow/core/framework/*<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>protos/tensorflow_serving/apis/*<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>protos/google/protobuf/*<span class="w"> </span><span class="se">\</span>
@@ -224,14 +224,14 @@ Method name is: tensorflow/serving/predict
 <h1>Media manipulation in Elixir</h1>
 <p>Another challenge when doing Computer Vision with Elixir is the support for media manipulation. Resizing images, extracing frames from videos, etc. can either be done by shelling out to applications such as <a href="https://imagemagick.org/">ImageMagick</a> or <a href="http://ffmpeg.org/">FFmpeg</a>, or by making use of <a href="/2019/03/10/elixir-nifs.html">(dirty) NIFs</a>, Ports, port drivers or <em>&quot;equivalent alternatives&quot;</em> (out of scope of this blog post). TL;DR is I ended up using a mixture of both, because I was being hacky.</p>
 <p>For resizing my images to 28x28 1-channel black-and-white thumbnails, I ended up using <a href="https://github.com/dnlserrano/tf-serving-elixir/blob/master/lib/tfserving/digits.ex#L12-L16">ImageMagick's <code>convert</code></a>. ✨ Who would have said there were so many <a href="https://en.wikipedia.org/wiki/Dither#Algorithms">dithering algorithms</a> out there?</p>
-<pre class="highlight"><code class="language-elixir"><span class="p">{</span><span class="bp">_</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">System</span><span class="o">.</span><span class="n">cmd</span><span class="p">(</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="p">{</span><span class="bp">_</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">System</span><span class="o">.</span><span class="n">cmd</span><span class="p">(</span>
 <span class="w">  </span><span class="s2">&quot;convert&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="sx">~w(</span><span class="si">#{</span><span class="n">input_file</span><span class="si">}</span><span class="sx"> -resize 28x28^ -dither FloydSteinberg -set background white</span>
 <span class="sx">  -flatten -colors 2 -gravity center -extent 28x28 </span><span class="si">#{</span><span class="n">output_file</span><span class="si">}</span><span class="sx">)</span>
 <span class="p">)</span>
 </code></pre>
 <p>To translate the 1-channel pixels to arrays of 0, 1 values, I used <a href="https://github.com/arjan">Arjan Scherpenisse</a>'s <a href="https://github.com/arjan/pixels/">pixels</a> library (which I got to know in <a href="https://fosdem.org/2020/schedule/event/beam_keep_calm_use_nerves/">his awesome talk</a> about Nerves). I'm sure I could have been smarter here (piping the resulting image somehow to the running Elixir process and avoiding having to use this NIF), but again... I was being scrappy. And <code>pixels</code> is awesome, by the way. It integrates with both <code>lodepng</code> and <code>ujpeg</code>. Thanks Arjan!</p>
-<pre class="highlight"><code class="language-elixir"><span class="p">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="p">%{</span><span class="ss">data</span><span class="p">:</span><span class="w"> </span><span class="n">pixels_binary</span><span class="p">}}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Pixels</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">output_file</span><span class="p">)</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="p">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="p">%{</span><span class="ss">data</span><span class="p">:</span><span class="w"> </span><span class="n">pixels_binary</span><span class="p">}}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Pixels</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">output_file</span><span class="p">)</span>
 <span class="n">pixels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ss">:erlang</span><span class="o">.</span><span class="n">binary_to_list</span><span class="p">(</span><span class="n">pixels_binary</span><span class="p">)</span>
 
 <span class="n">input</span><span class="w"> </span><span class="o">=</span>
@@ -247,7 +247,7 @@ Method name is: tensorflow/serving/predict
 <h1>Putting it all together</h1>
 <p>Having all of these bits and pieces in place, we're left with sending the actual input to TF Serving and making sense of what it returns back. At this point we have the input (or kind of) and we have the Elixir structs to talk gRPC with TF Serving.</p>
 <p><a href="https://github.com/dnlserrano/tf-serving-elixir/blob/master/lib/tfserving/digits.ex#L31-L49">Building the request</a> entails defining a <code>PredictRequest</code> containing <code>inputs</code> and a model specification (<code>model_spec</code>). As previously mentioned, the name of the input is in this case <code>&quot;conv2d_1_input&quot;</code> and it is of type float (<code>:DT_FLOAT</code>). The input is a 28x28x1 tensor with arbitrary number of batches (we use a batch of 1 image, but you could evaluate more in one single network call). The value itself, is passed as a vector of size 784 (28 * 28), named <code>input</code> in the code that follows:</p>
-<pre class="highlight"><code class="language-elixir"><span class="n">request</span><span class="w"> </span><span class="o">=</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="n">request</span><span class="w"> </span><span class="o">=</span>
 <span class="w">  </span><span class="nc">Tensorflow.Serving.PredictRequest</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
 <span class="w">    </span><span class="ss">inputs</span><span class="p">:</span><span class="w"> </span><span class="p">%{</span>
 <span class="w">      </span><span class="s2">&quot;conv2d_1_input&quot;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nc">Tensorflow.TensorProto</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
@@ -268,7 +268,7 @@ Method name is: tensorflow/serving/predict
 <span class="w">  </span><span class="p">)</span>
 </code></pre>
 <p>We then <a href="https://github.com/dnlserrano/tf-serving-elixir/blob/master/lib/tfserving/digits.ex#L51-L53">make the request</a> and <a href="https://github.com/dnlserrano/tf-serving-elixir/blob/master/lib/tfserving/digits.ex#L55-L59">return back the <em>guessed</em> digit</a>, for which the ML algorithm yielded the highest score:</p>
-<pre class="highlight"><code class="language-elixir"><span class="p">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">channel</span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">GRPC.Stub</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">#{</span><span class="n">tf_serving_host</span><span class="p">()</span><span class="si">}</span><span class="s2">:8500&quot;</span><span class="p">)</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="p">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">channel</span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">GRPC.Stub</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">#{</span><span class="n">tf_serving_host</span><span class="p">()</span><span class="si">}</span><span class="s2">:8500&quot;</span><span class="p">)</span>
 <span class="p">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="p">%</span><span class="nc">Tensorflow.Serving.PredictResponse</span><span class="p">{</span><span class="ss">outputs</span><span class="p">:</span><span class="w"> </span><span class="n">outputs</span><span class="p">}}</span><span class="w"> </span><span class="o">=</span>
 <span class="w">  </span><span class="nc">Tensorflow.Serving.PredictionService.Stub</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">)</span>
 

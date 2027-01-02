@@ -28,7 +28,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&amp;family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/syntax.css">
     <script>
@@ -102,7 +102,7 @@
         <p>This is going to be a quick one.</p>
 <p>Recently I had the opportunity to take part in the refactoring of some Elixir code.</p>
 <p>It looked something like this. Picture more interesting (and complex) logic in place of the classic, old and honestly a bit boring beverages example:</p>
-<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">Beverages</span><span class="w"> </span><span class="k">do</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">Beverages</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">prepare</span><span class="p">(</span><span class="n">beverage_type</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
 <span class="w">    </span><span class="n">with</span><span class="w"> </span><span class="ss">:ok</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">roll_up_sleeves</span><span class="p">(),</span>
 <span class="w">         </span><span class="p">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">quantity</span><span class="p">}</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">random_quantity</span><span class="p">(),</span>
@@ -145,7 +145,7 @@
 <p>Besides all this, we were also not following a specific way of properly documenting the fact that each of the specific beverage implementations needed to respect a well-defined interface. <a href="https://www.youtube.com/watch?v=hTWKbfoikeg">Smells like <s>teen spirit</s></a> Elixir behaviours.</p>
 <p>After doing some quick research over the Elixir hexdocs and official pages, we eventually hit gold when we came across the recommended way of doing <a href="https://elixir-lang.org/getting-started/typespecs-and-behaviours.html#dynamic-dispatch">&quot;dynamic dispatching&quot; in Elixir</a>.</p>
 <p>So we changed it to this:</p>
-<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">NewBeverages</span><span class="w"> </span><span class="k">do</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">NewBeverages</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="na">@type</span><span class="w"> </span><span class="n">quantity</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="n">integer</span><span class="p">()</span>
 <span class="w">  </span><span class="na">@type</span><span class="w"> </span><span class="n">preparation</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="n">binary</span><span class="p">()</span>
 <span class="w">  </span><span class="na">@callback</span><span class="w"> </span><span class="n">prepare_it</span><span class="p">(</span><span class="n">quantity</span><span class="p">)</span><span class="w"> </span><span class="o">::</span><span class="w"> </span><span class="p">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">preparation</span><span class="p">}</span>
@@ -180,7 +180,7 @@
 <span class="w">  </span><span class="k">end</span>
 <span class="k">end</span>
 </code></pre>
-<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">NewBeverages.Coffee</span><span class="w"> </span><span class="k">do</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">NewBeverages.Coffee</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="na">@behaviour</span><span class="w"> </span><span class="nc">NewBeverages</span>
 
 <span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">prepare_it</span><span class="p">(</span><span class="n">quantity</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
@@ -189,7 +189,7 @@
 <span class="w">  </span><span class="k">end</span>
 <span class="k">end</span>
 </code></pre>
-<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">NewBeverages.Tea</span><span class="w"> </span><span class="k">do</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">NewBeverages.Tea</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="na">@behaviour</span><span class="w"> </span><span class="nc">NewBeverages</span>
 
 <span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">prepare_it</span><span class="p">(</span><span class="n">quantity</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
@@ -200,7 +200,7 @@
 <span class="w">  </span><span class="k">end</span>
 <span class="k">end</span>
 </code></pre>
-<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">NewBeverages.Lemonade</span><span class="w"> </span><span class="k">do</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">NewBeverages.Lemonade</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="na">@behaviour</span><span class="w"> </span><span class="nc">NewBeverages</span>
 
 <span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">prepare_it</span><span class="p">(</span><span class="n">quantity</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
@@ -210,7 +210,7 @@
 <span class="k">end</span>
 </code></pre>
 <p>We making lemonade, boy.</p>
-<pre class="highlight"><code class="language-text">&gt; NewBeverages.prepare(:lemonade)
+<pre class="highlight" data-lang="text"><code class="language-text">&gt; NewBeverages.prepare(:lemonade)
 rolling up sleeves to start working
 getting 32ml of hearty lemon juice
 ready to drink beverage prepped with the finest lemon 🍋
@@ -218,7 +218,7 @@ ready to drink beverage prepped with the finest lemon 🍋
 </code></pre>
 <p>You can easily extend lemonade to do crazy things other beverages don't need to do as part of preparing your beverage (<code>prepare_it/1</code>) without polluting the &quot;orchestrator module&quot;. Buy one of those nice looking <a href="https://www.amazon.com/s?k=lemon+metal+squeezer">metal squeezers</a>? Looking at you Rodrigo.</p>
 <p>You can take this further, and do something like the <a href="https://en.wikipedia.org/wiki/Template_method_pattern">Template method pattern</a>:</p>
-<pre class="highlight"><code class="language-elixir"><span class="kd">def</span><span class="w"> </span><span class="n">prepare_beverage</span><span class="p">(</span><span class="n">beverage_type</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<pre class="highlight" data-lang="elixir"><code class="language-elixir"><span class="kd">def</span><span class="w"> </span><span class="n">prepare_beverage</span><span class="p">(</span><span class="n">beverage_type</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
 <span class="w">  </span><span class="n">beverage_impl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">beverage_for</span><span class="p">(</span><span class="n">beverage_type</span><span class="p">)</span>
 
 <span class="w">  </span><span class="n">with</span><span class="w"> </span><span class="ss">:ok</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">roll_up_sleeves</span><span class="p">(),</span>
