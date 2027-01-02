@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0b0e14" id="meta-theme-color">
+    <title>Bit by bit - dnlserrano</title>
+    <meta name="description" content="how I improved my vim workflow this past week">
+    
+    <link rel="canonical" href="https://dnlserrano.dev/2018/04/03/bit-by-bit.html">
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    <link rel="alternate" type="application/rss+xml" title="dnlserrano essays" href="/feed.xml">
+    <link rel="alternate" type="text/plain" title="LLM-friendly index" href="/llms.txt">
+
+    <meta property="og:site_name" content="dnlserrano">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Bit by bit">
+    <meta property="og:description" content="how I improved my vim workflow this past week">
+    <meta property="og:url" content="https://dnlserrano.dev/2018/04/03/bit-by-bit.html">
+    <meta property="og:image" content="https://dnlserrano.dev/img/covers/post-bit-by-bit.webp">
+    <meta property="article:published_time" content="2018-04-03">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:creator" content="@dnlserrano">
+    <meta name="twitter:title" content="Bit by bit">
+    <meta name="twitter:description" content="how I improved my vim workflow this past week">
+    <meta name="twitter:image" content="https://dnlserrano.dev/img/covers/post-bit-by-bit.webp">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&amp;family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/syntax.css">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("theme") === "light") {
+                    document.documentElement.setAttribute("data-theme", "light");
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Bit by bit","description":"how I improved my vim workflow this past week","datePublished":"2018-04-03T09:00:00","dateModified":"2018-04-03T09:00:00","url":"https://dnlserrano.dev/2018/04/03/bit-by-bit.html","mainEntityOfPage":"https://dnlserrano.dev/2018/04/03/bit-by-bit.html","author":{"@type":"Person","name":"Daniel Serrano","url":"https://dnlserrano.dev"},"publisher":{"@type":"Person","name":"Daniel Serrano","url":"https://dnlserrano.dev"},"wordCount":553,"image":"https://dnlserrano.dev/img/covers/post-bit-by-bit.webp"}</script>
+    <script>
+      if (document.location.hostname.search("dnlserrano") !== -1) {
+        (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+        (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+        m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+        })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+        ga('create', 'UA-51737462-1', 'auto');
+        ga('send', 'pageview');
+      }
+    </script>
+</head>
+<body class="is-post">
+    <a class="skip-link mono" href="#main">skip to content</a>
+    <div class="tui-shell">
+        <header class="tui-topbar">
+            <div class="topbar-main">
+                <a class="brand mono" href="/" aria-label="dnlserrano home">
+                    <span class="brand-prompt">~/</span>dnlserrano<span class="brand-cursor" aria-hidden="true">▌</span>
+                </a>
+                <nav class="tui-nav mono" aria-label="Main navigation">
+                    <a href="/" class="active" aria-current="page">essays</a>
+                    <a href="/about.html">about</a>
+                    <a href="/talks.html">talks</a>
+                    <a href="/feed.xml">rss</a>
+                </nav>
+                <button class="theme-toggle mono" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
+                    <span class="theme-icon" aria-hidden="true">◐</span>
+                    <span id="theme-label">light</span>
+                </button>
+            </div>
+        </header>
+
+        <main id="main" class="tui-main">
+
+<article class="essay">
+    <header class="essay-header">
+        <nav class="breadcrumb mono" aria-label="Breadcrumb">
+            <a href="/">~/essays</a><span aria-hidden="true">/</span><span>2018/04/03/bit-by-bit.html</span>
+        </nav>
+        <h1 class="essay-title">Bit by bit</h1>
+        <p class="essay-subtitle">how I improved my vim workflow this past week</p>
+        <div class="essay-meta mono">
+            <time datetime="2018-04-03">April 3, 2018</time>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>Daniel Serrano</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>3 min read</span>
+        </div>
+    </header>
+
+    
+    <figure class="essay-cover">
+        <img src="/img/covers/post-bit-by-bit.webp" alt="Cover image for Bit by bit" width="1600" height="900" fetchpriority="high" decoding="async">
+        <figcaption class="mono">photo by <a href="https://dnlserrano.github.io" target="_blank" rel="noopener noreferrer">Daniel Serrano</a></figcaption>
+    </figure>
+    
+
+    <div class="prose">
+        <p>Bit by bit, that's how I update <a href="https://github.com/dnlserrano/dotfiles">my dotfiles</a>. I guess that's the way most people do it, too.</p>
+<p>Today, I talk to you about the two recent improvements I made on my code editing/vim workflow. My colleague André (catch him <a href="https://twitter.com/lejboua">@lejboua</a>) is also a vimmer. He's the proper one, keyboard nerd and all. He had already hinted me about The Proper Use of NERDTree™. I listened.</p>
+<p>At Onfido, we do a lot of pair programming, particularly when dealing with problems or domains we're not comfortable about tackling on our own, or that we feel will drag us back if done alone. We've been working in our internal facial similarity check product and that is, to a great extent, powered by Elixir. Since I'm not super familiared with the language yet (getting there...), André has been a good source of knowledge and support throughout this journey. As a fellow vimmer, when we were pairing, he noticed I didn't make the most out of NERDTree. <em>Why?</em>, I asked. Well, because when I opened my NERDTree, the file I was currently traversing on the active buffer did not reveal itself in the tree of files when toggling. When you want to get around a project and get familiared with it, that helps a lot!</p>
+<p>And so, after a while of hearing about this possible improvement, I went for it. I tried to do it myself first, but eventually found the solution online. My final vimscript to achieve the desired result was an adaptation of <a href="https://stackoverflow.com/a/46171509">this StackOverflow answer</a> and also <a href="https://stackoverflow.com/a/41544696">this other one</a>. So, there you have it, my vim improvement #1:</p>
+<ul>
+<li><strong>Reveal or show file in current buffer in NERDTree or toggle tree if NERDTree already open</strong></li>
+</ul>
+<pre class="highlight"><code class="language-vimscript">&quot; NERDTree
+function! IsNerdTreeEnabled()
+  return exists(&#39;t:NERDTreeBufName&#39;) &amp;&amp; bufwinnr(t:NERDTreeBufName) != -1
+endfunction
+
+function! MyNerdToggle()
+  if IsNerdTreeEnabled() || bufname(&#39;%&#39;) == &#39;&#39;
+    :NERDTreeToggle
+  else
+    :NERDTreeFind
+  endif
+endfunction
+
+nnoremap &lt;silent&gt; &lt;C-n&gt; :call MyNerdToggle()&lt;CR&gt;
+</code></pre>
+<p>With this, I still use <code>&lt;C-n&gt;</code> for both cases, i.e., revealing the file in the tree and hiding the files.</p>
+<p>The other improvement I made came about much more naturally (meaning, I didn't have to have someone show me the light, eheh). When coding in Ruby, I had already created a keybinding to write the famous debugging statement <code>require &quot;pry&quot;; binding.pry</code>. In the process of transitioning to Elixir, you get accustomed to writing the Elixir counterpart <code>require IEx; IEx.pry</code>. This quickly gets in your way as something slow to write and that, as vimmers, we see as an opportunity for optimization. I wanted to keep the same binding for writing a debug statement in both Ruby and Elixir, and I wanted vim to be intelligent enough to distinguish between which one it should use in each file. That was my vim improvement #2:</p>
+<ul>
+<li><strong>Use same keybinding to add debug statement in Ruby or Elixir</strong></li>
+</ul>
+<pre class="highlight"><code class="language-vimscript">&quot; Debuggers
+function! AddDebug()
+  let extension = expand(&#39;%:e&#39;)
+
+  if (extension == &#39;ex&#39; || extension == &#39;exs&#39;)
+    call append(&#39;.&#39;, &#39;require IEx; IEx.pry&#39;)
+  elseif (extension == &#39;rb&#39;)
+    call append(&#39;.&#39;, &#39;require &quot;pry&quot;; Pry.pager = nil; binding.pry&#39;)
+  endif
+endfunction
+
+nmap &lt;silent&gt; &lt;Leader&gt;p :call AddDebug()&lt;CR&gt;
+</code></pre>
+<p>With this, I kept the binding <code>&lt;Leader&gt;p</code> to add my debug statement. According to the file extension, vim will now write in the line below the current selected line in the buffer a debug statement for Elixir (if extension is <code>.ex</code> or <code>.exs</code>) or Ruby (for the <code>.rb</code> extension). I'm thinking about adding it also for <code>.erb</code> and <code>.erb.&lt;anything&gt;</code>.</p>
+<p>Thanks to André for his vim inputs! A vimmer can only be as good as the vimmers that surround him. 😄</p>
+<p><em>If you're into Elixir, take a look at my colleagues André Albuquerque's and Daniel Caixinha's soon-to-be-released book on the language (and some frameworks around it). Find <strong>Mastering Elixir</strong> <a href="https://www.packtpub.com/application-development/mastering-elixir">here</a>!</em></p>
+
+    </div>
+
+    <nav class="post-nav" aria-label="Essay navigation">
+        
+        <a class="post-nav-link older" href="/2017/10/11/monolith-the-breaking.html">
+            <span class="mono nav-kicker">← older</span>
+            <span class="nav-title">Monolith: The Breaking</span>
+        </a>
+        
+        
+        <a class="post-nav-link newer" href="/2019/03/10/elixir-nifs.html">
+            <span class="mono nav-kicker">newer →</span>
+            <span class="nav-title">Playing with FFmpeg C code in Elixir</span>
+        </a>
+        
+    </nav>
+</article>
+
+        </main>
+
+        <footer class="tui-footer mono">
+            <div class="footer-bar">
+                <span class="footer-path">~/dnlserrano</span>
+                <nav class="footer-links" aria-label="Elsewhere">
+                    
+                    <a href="https://github.com/dnlserrano" target="_blank" rel="noopener noreferrer">github</a>
+                    
+                    <a href="https://twitter.com/dnlserrano" target="_blank" rel="noopener noreferrer">twitter</a>
+                    
+                    <a href="https://linkedin.com/in/danieljdserrano" target="_blank" rel="noopener noreferrer">linkedin</a>
+                    
+                    <a href="https://news.ycombinator.com/user?id=dnlserrano" target="_blank" rel="noopener noreferrer">hackernews</a>
+                    
+                    <a href="https://huggingface.co/dnlserrano" target="_blank" rel="noopener noreferrer">huggingface</a>
+                    
+                    <a href="/feed.xml">rss</a>
+                    
+                </nav>
+            </div>
+            <div class="footer-meta">
+                <span>&copy; 2027 Daniel Serrano</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/llms.txt">llms.txt</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/sitemap.xml">sitemap</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>built static, no build pipeline</span>
+            </div>
+        </footer>
+    </div>
+    <script src="/js/theme.js" defer></script>
+    
+</body>
+</html>

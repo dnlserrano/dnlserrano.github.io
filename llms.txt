@@ -1,0 +1,36 @@
+# dnlserrano
+
+> Tech essays by Daniel Serrano on software, systems, and the occasional rabbit hole.
+
+Canonical site: https://dnlserrano.dev/
+Full text archive: https://dnlserrano.dev/llms-full.txt
+RSS feed: https://dnlserrano.dev/feed.xml
+Sitemap: https://dnlserrano.dev/sitemap.xml
+
+## Pages
+
+- [about](https://dnlserrano.dev/about.html): My name is Daniel Serrano and I'm a Director of Engineering at Entrust. I like books, coffee, movies, music and all things tech.
+- [talks](https://dnlserrano.dev/talks.html): Mutation Testing in Elixir In November of 2019 I gave a talk at the Lisbon Elixir meetup. We discussed mutation testing and the Elixir AST. 🦎 From Ruby to…
+
+## Essays
+
+- [Monk scale](https://dnlserrano.dev/2024/12/31/monk-scale.html) (2024-12-31): towards improving skin tone bias
+- [When machines could see you](https://dnlserrano.dev/2024/10/20/when-machines-could-see-you.html) (2024-10-20): Viola-Jones as a predecessor to Hinton's AI revolution
+- [Balinese dancers](https://dnlserrano.dev/2022/06/22/balinese-dancers.html) (2022-06-22): and their influence on cryptography
+- [New York city subway](https://dnlserrano.dev/2022/06/19/new-york-city-subway.html) (2022-06-19): a perfect abstraction for skip lists
+- [Okapi BM25](https://dnlserrano.dev/2022/06/10/okapi-bm25.html) (2022-06-10): a bit of the history and concepts behind TF/IDF
+- [Data Intensive maps](https://dnlserrano.dev/2020/11/04/data-intensive-maps.html) (2020-11-04): an amusing cherry on top of a great book
+- [Tensorflow Serving in Elixir](https://dnlserrano.dev/2020/03/28/tensorflow-serving-elixir.html) (2020-03-28): teaching Elixir how to guess hand-written digits
+- [Behaviours and Dynamic dispatch](https://dnlserrano.dev/2019/12/21/behaviours-and-dynamic-dispatch.html) (2019-12-21): making way for the template method pattern
+- [Learning Rust](https://dnlserrano.dev/2019/11/11/learning-rust.html) (2019-11-11): my intro to the language
+- [Mutation testing in Elixir](https://dnlserrano.dev/2019/07/22/exavier-mutation-testing-elixir.html) (2019-07-22): introducing exavier
+- [ExUnit Deep Dive](https://dnlserrano.dev/2019/05/26/exunit-deep-dive.html) (2019-05-26): through the looking-glass
+- [Playing with FFmpeg C code in Elixir](https://dnlserrano.dev/2019/03/10/elixir-nifs.html) (2019-03-10): using NIFs to segfault the BEAM
+- [Bit by bit](https://dnlserrano.dev/2018/04/03/bit-by-bit.html) (2018-04-03): how I improved my vim workflow this past week
+- [Monolith: The Breaking](https://dnlserrano.dev/2017/10/11/monolith-the-breaking.html) (2017-10-11): my talk at PixelsCamp
+- [A Case for Trailing Commas](https://dnlserrano.dev/2015/07/29/a-case-for-trailing-commas.html) (2015-07-29): advantages of a modest pattern
+- [Screwdrivers and Handsaws](https://dnlserrano.dev/2015/03/01/screwdrivers-and-handsaws.html) (2015-03-01): my do-it-fast-do-it-good toolbox
+- [Mocking Mongoid Creation Times](https://dnlserrano.dev/2015/01/25/mocking-mongoid-creation-times.html) (2015-01-25): because sometimes you just have to
+- [Debugging Ruby](https://dnlserrano.dev/2015/01/11/debugging-ruby.html) (2015-01-11): killing puts one pry at a time
+- [Chameleon Character](https://dnlserrano.dev/2015/01/03/chameleon-character.html) (2015-01-03): the horrible truth behind the non-breaking space
+- [Yo Planet!](https://dnlserrano.dev/2014/12/29/yo-planet.html) (2014-12-29): hello world

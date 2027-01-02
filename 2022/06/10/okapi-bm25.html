@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0b0e14" id="meta-theme-color">
+    <title>Okapi BM25 - dnlserrano</title>
+    <meta name="description" content="a bit of the history and concepts behind TF/IDF">
+    
+    <link rel="canonical" href="https://dnlserrano.dev/2022/06/10/okapi-bm25.html">
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    <link rel="alternate" type="application/rss+xml" title="dnlserrano essays" href="/feed.xml">
+    <link rel="alternate" type="text/plain" title="LLM-friendly index" href="/llms.txt">
+
+    <meta property="og:site_name" content="dnlserrano">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Okapi BM25">
+    <meta property="og:description" content="a bit of the history and concepts behind TF/IDF">
+    <meta property="og:url" content="https://dnlserrano.dev/2022/06/10/okapi-bm25.html">
+    <meta property="og:image" content="https://dnlserrano.dev/img/covers/post-okapi-bm25.webp">
+    <meta property="article:published_time" content="2022-06-10">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:creator" content="@dnlserrano">
+    <meta name="twitter:title" content="Okapi BM25">
+    <meta name="twitter:description" content="a bit of the history and concepts behind TF/IDF">
+    <meta name="twitter:image" content="https://dnlserrano.dev/img/covers/post-okapi-bm25.webp">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&amp;family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/syntax.css">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("theme") === "light") {
+                    document.documentElement.setAttribute("data-theme", "light");
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Okapi BM25","description":"a bit of the history and concepts behind TF/IDF","datePublished":"2022-06-10T00:00:00","dateModified":"2022-06-10T00:00:00","url":"https://dnlserrano.dev/2022/06/10/okapi-bm25.html","mainEntityOfPage":"https://dnlserrano.dev/2022/06/10/okapi-bm25.html","author":{"@type":"Person","name":"Daniel Serrano","url":"https://dnlserrano.dev"},"publisher":{"@type":"Person","name":"Daniel Serrano","url":"https://dnlserrano.dev"},"wordCount":497,"image":"https://dnlserrano.dev/img/covers/post-okapi-bm25.webp"}</script>
+    <script>
+      if (document.location.hostname.search("dnlserrano") !== -1) {
+        (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+        (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+        m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+        })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+        ga('create', 'UA-51737462-1', 'auto');
+        ga('send', 'pageview');
+      }
+    </script>
+</head>
+<body class="is-post">
+    <a class="skip-link mono" href="#main">skip to content</a>
+    <div class="tui-shell">
+        <header class="tui-topbar">
+            <div class="topbar-main">
+                <a class="brand mono" href="/" aria-label="dnlserrano home">
+                    <span class="brand-prompt">~/</span>dnlserrano<span class="brand-cursor" aria-hidden="true">▌</span>
+                </a>
+                <nav class="tui-nav mono" aria-label="Main navigation">
+                    <a href="/" class="active" aria-current="page">essays</a>
+                    <a href="/about.html">about</a>
+                    <a href="/talks.html">talks</a>
+                    <a href="/feed.xml">rss</a>
+                </nav>
+                <button class="theme-toggle mono" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
+                    <span class="theme-icon" aria-hidden="true">◐</span>
+                    <span id="theme-label">light</span>
+                </button>
+            </div>
+        </header>
+
+        <main id="main" class="tui-main">
+
+<article class="essay">
+    <header class="essay-header">
+        <nav class="breadcrumb mono" aria-label="Breadcrumb">
+            <a href="/">~/essays</a><span aria-hidden="true">/</span><span>2022/06/10/okapi-bm25.html</span>
+        </nav>
+        <h1 class="essay-title">Okapi BM25</h1>
+        <p class="essay-subtitle">a bit of the history and concepts behind TF/IDF</p>
+        <div class="essay-meta mono">
+            <time datetime="2022-06-10">June 10, 2022</time>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>Daniel Serrano</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>2 min read</span>
+        </div>
+    </header>
+
+    
+    <figure class="essay-cover">
+        <img src="/img/covers/post-okapi-bm25.webp" alt="Cover image for Okapi BM25" width="1600" height="900" fetchpriority="high" decoding="async">
+        <figcaption class="mono">photo by <a href="https://unsplash.com/@impatrickt" target="_blank" rel="noopener noreferrer">Patrick Tomasso</a></figcaption>
+    </figure>
+    
+
+    <div class="prose">
+        <p>Just recently learned about Okapi BM25 as a better information retrieval function for search engines (after the widely used &quot;vanilla&quot; TF/IDF) and it is hands down the best comp sci name I've come across. &quot;Okapi BM25&quot;, damn. Some history.</p>
+<p>Karen Spärck Jones was a pioneering British computer scientist responsible for the concept of inverse document frequency (1972); Elasticsearch still uses TF/IDF as part of its full-text scoring algorithm as of today. it's cheap to run and tremendously useful.</p>
+<center><img src="/img/okapi-bm25/karen-sparck-jones.jpeg"/></center>
+<p>TF/IDF stands for &quot;term frequency/inverse document frequency&quot;. The main ideas behind it are:</p>
+<ol>
+<li>
+<p>A document is more relevant if the term we're looking for appears often in that document (e.g., &quot;quick&quot; has a frequency of 2 in &quot;the quick brown fox jumps over the quick dog&quot;) but only a frequency of 1 in &quot;the quick brown fox&quot; (hence less relevant)</p>
+</li>
+<li>
+<p>A document is more relevant if the term it is matching is not as common (e.g., documents with term &quot;quick&quot; will likely be more relevant than documents with more general term &quot;the&quot;); Another better example would be, if you have a blog about birds the word &quot;sparrow&quot; will be more relevant than &quot;bird&quot;, since it is likely many documents will mention &quot;bird&quot; (maybe all of them), but only one or two will mention [house] &quot;sparrow&quot; (cute Passer domesticus species)</p>
+</li>
+</ol>
+<center><img src="/img/okapi-bm25/house-sparrow.jpeg"/></center>
+<p>The (simplified) formula as explained in <em>Elasticsearch: The Definitive Guide</em> is as follows:</p>
+<pre class="highlight"><code class="language-text">scoring(q, d) =
+∑ (
+    tf(t in d)
+    idf(t)²
+    t.getBoost()
+    norm(t,d)
+) (t in q)
+</code></pre>
+<center><img src="/img/okapi-bm25/elasticsearch-book.jpeg"/></center>
+<p>Essentially, we score results of a query over a set of documents by taking into account the term frequency, inverse document frequency, boosting and field-length norm.</p>
+<p>By boosting, we can attribute more relevance to certain terms.</p>
+<p>Field-length norm indicates relevance of term in the context of that document – the bigger the document, the less relevant it is (e.g., if &quot;quick&quot; appears in text &quot;quick: a novel&quot; it is more relevant than it appearing in bigger text &quot;the quick brown fox jumps over the lazy dog&quot;).</p>
+<p>Enter Okapi BM25, the TF/IDF scoring default in Elasticsearch – whilst vanilla TF/IDF favours term frequency within a document and penalizes term prevalence across documents, Okapi BM 25 takes it further and weighs in average document size and term frequency saturation.</p>
+<p>Average document size is important as a way to normalize field-length norm. &quot;quick&quot; is only more relevant in &quot;quick: a novel&quot; if that's the average size for our set of documents.</p>
+<p>Term frequency saturation is used to slow down (even set an upper bound) on term frequency relevance. &quot;quick&quot; is relevant if it appears twice in a document. it is more relevant if it appears 3 times. but appearing 4, 5+ times is not much more relevant between them. It's saturated.</p>
+<p>The name of the actual ranking function is BM25 (for &quot;best matching 25&quot;). The fuller name, Okapi BM25, includes the name of the first system to use it, which was the Okapi information retrieval system, implemented at London's City University in the 1980s and 1990s.</p>
+<center><img src="/img/okapi-bm25/london-city-university.jpeg"/></center>
+
+    </div>
+
+    <nav class="post-nav" aria-label="Essay navigation">
+        
+        <a class="post-nav-link older" href="/2020/11/04/data-intensive-maps.html">
+            <span class="mono nav-kicker">← older</span>
+            <span class="nav-title">Data Intensive maps</span>
+        </a>
+        
+        
+        <a class="post-nav-link newer" href="/2022/06/19/new-york-city-subway.html">
+            <span class="mono nav-kicker">newer →</span>
+            <span class="nav-title">New York city subway</span>
+        </a>
+        
+    </nav>
+</article>
+
+        </main>
+
+        <footer class="tui-footer mono">
+            <div class="footer-bar">
+                <span class="footer-path">~/dnlserrano</span>
+                <nav class="footer-links" aria-label="Elsewhere">
+                    
+                    <a href="https://github.com/dnlserrano" target="_blank" rel="noopener noreferrer">github</a>
+                    
+                    <a href="https://twitter.com/dnlserrano" target="_blank" rel="noopener noreferrer">twitter</a>
+                    
+                    <a href="https://linkedin.com/in/danieljdserrano" target="_blank" rel="noopener noreferrer">linkedin</a>
+                    
+                    <a href="https://news.ycombinator.com/user?id=dnlserrano" target="_blank" rel="noopener noreferrer">hackernews</a>
+                    
+                    <a href="https://huggingface.co/dnlserrano" target="_blank" rel="noopener noreferrer">huggingface</a>
+                    
+                    <a href="/feed.xml">rss</a>
+                    
+                </nav>
+            </div>
+            <div class="footer-meta">
+                <span>&copy; 2027 Daniel Serrano</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/llms.txt">llms.txt</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/sitemap.xml">sitemap</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>built static, no build pipeline</span>
+            </div>
+        </footer>
+    </div>
+    <script src="/js/theme.js" defer></script>
+    
+</body>
+</html>

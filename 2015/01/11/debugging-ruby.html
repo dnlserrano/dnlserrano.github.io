@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0b0e14" id="meta-theme-color">
+    <title>Debugging Ruby - dnlserrano</title>
+    <meta name="description" content="killing puts one pry at a time">
+    
+    <link rel="canonical" href="https://dnlserrano.dev/2015/01/11/debugging-ruby.html">
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    <link rel="alternate" type="application/rss+xml" title="dnlserrano essays" href="/feed.xml">
+    <link rel="alternate" type="text/plain" title="LLM-friendly index" href="/llms.txt">
+
+    <meta property="og:site_name" content="dnlserrano">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Debugging Ruby">
+    <meta property="og:description" content="killing puts one pry at a time">
+    <meta property="og:url" content="https://dnlserrano.dev/2015/01/11/debugging-ruby.html">
+    <meta property="og:image" content="https://dnlserrano.dev/img/covers/post-debugging-ruby.webp">
+    <meta property="article:published_time" content="2015-01-11">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:creator" content="@dnlserrano">
+    <meta name="twitter:title" content="Debugging Ruby">
+    <meta name="twitter:description" content="killing puts one pry at a time">
+    <meta name="twitter:image" content="https://dnlserrano.dev/img/covers/post-debugging-ruby.webp">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&amp;family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/syntax.css">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("theme") === "light") {
+                    document.documentElement.setAttribute("data-theme", "light");
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Debugging Ruby","description":"killing puts one pry at a time","datePublished":"2015-01-11T15:52:00","dateModified":"2015-01-11T15:52:00","url":"https://dnlserrano.dev/2015/01/11/debugging-ruby.html","mainEntityOfPage":"https://dnlserrano.dev/2015/01/11/debugging-ruby.html","author":{"@type":"Person","name":"Daniel Serrano","url":"https://dnlserrano.dev"},"publisher":{"@type":"Person","name":"Daniel Serrano","url":"https://dnlserrano.dev"},"wordCount":760,"image":"https://dnlserrano.dev/img/covers/post-debugging-ruby.webp"}</script>
+    <script>
+      if (document.location.hostname.search("dnlserrano") !== -1) {
+        (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+        (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+        m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+        })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+        ga('create', 'UA-51737462-1', 'auto');
+        ga('send', 'pageview');
+      }
+    </script>
+</head>
+<body class="is-post">
+    <a class="skip-link mono" href="#main">skip to content</a>
+    <div class="tui-shell">
+        <header class="tui-topbar">
+            <div class="topbar-main">
+                <a class="brand mono" href="/" aria-label="dnlserrano home">
+                    <span class="brand-prompt">~/</span>dnlserrano<span class="brand-cursor" aria-hidden="true">▌</span>
+                </a>
+                <nav class="tui-nav mono" aria-label="Main navigation">
+                    <a href="/" class="active" aria-current="page">essays</a>
+                    <a href="/about.html">about</a>
+                    <a href="/talks.html">talks</a>
+                    <a href="/feed.xml">rss</a>
+                </nav>
+                <button class="theme-toggle mono" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
+                    <span class="theme-icon" aria-hidden="true">◐</span>
+                    <span id="theme-label">light</span>
+                </button>
+            </div>
+        </header>
+
+        <main id="main" class="tui-main">
+
+<article class="essay">
+    <header class="essay-header">
+        <nav class="breadcrumb mono" aria-label="Breadcrumb">
+            <a href="/">~/essays</a><span aria-hidden="true">/</span><span>2015/01/11/debugging-ruby.html</span>
+        </nav>
+        <h1 class="essay-title">Debugging Ruby</h1>
+        <p class="essay-subtitle">killing puts one pry at a time</p>
+        <div class="essay-meta mono">
+            <time datetime="2015-01-11">January 11, 2015</time>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>Daniel Serrano</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>4 min read</span>
+        </div>
+    </header>
+
+    
+    <figure class="essay-cover">
+        <img src="/img/covers/post-debugging-ruby.webp" alt="Cover image for Debugging Ruby" width="1600" height="900" fetchpriority="high" decoding="async">
+        <figcaption class="mono">photo by <a href="https://www.flickr.com/photos/giladbenari/" target="_blank" rel="noopener noreferrer">Gilad Benari</a></figcaption>
+    </figure>
+    
+
+    <div class="prose">
+        <p>Following the principles transmitted by my teammates at <a href="http://www.talkdesk.com/">Talkdesk</a>, instilled on them through the blogs and books by software craftsmen and women like Michael Feathers, Sandi Metz and Uncle Bob just to name a few, I always try to write tests that cover the functionality I am implementing.</p>
+<p>I cannot yet say I am truly following a <em>test-driven development</em> approach, since I still find myself falling into the implementation (almost unconsciously), eventually getting back to the tests. However, I push myself to stick with test-first and follow the Red, Green, Refactor cycle.</p>
+<p>In this iterative process, one will often times run into some stone walls. I am talking about those tests that cannot seem to go from red to green no matter how immaculate your implementation is. You have bugs in your code, and you cannot seem to understand why or how they were introduced. What you know is that once you inspect your code, all will be clearer. So you do what you normally would do:</p>
+<pre class="highlight"><code class="language-ruby"><span class="nb">puts</span><span class="w"> </span><span class="n">v1</span><span class="o">.</span><span class="n">inspect</span>
+</code></pre>
+<p>This is ok for testing purposes, right? You can inspect the value of the suspicious variable. Maybe you will get a grasp of what's happening and fix it right away. Great!</p>
+<p>What happens when the situation involves more pieces of your system and you have suspicions on several different variables or areas of your code (or even worst, no suspicions at all)? You might end up with <em>not-so-great</em> code like the following, spread across different classes and modules:</p>
+<pre class="highlight"><code class="language-ruby"><span class="nb">puts</span><span class="w"> </span><span class="s2">&quot;v1: </span><span class="si">#{</span><span class="n">v1</span><span class="o">.</span><span class="n">inspect</span><span class="si">}</span><span class="s2"> v2: </span><span class="si">#{</span><span class="n">v2</span><span class="o">.</span><span class="n">inspect</span><span class="si">}</span><span class="s2"> v3: </span><span class="si">#{</span><span class="n">v3</span><span class="o">.</span><span class="n">inspect</span><span class="si">}</span><span class="s2">&quot;</span>
+</code></pre>
+<p>Again, this code does not have to be <em>great</em>. It can even be bad as hell, right? Afterall, it is not meant for production. And while that is true, you will spend a lot of time writing that sort of stuff. You will also often times find you were inspecting the wrong variables, which will lead you to re-write the debugging instructions and run the tests back again. That is cumbersome and thus not very productive.</p>
+<hr />
+<p>The other day while I was reviewing a pull request from <a href="https://twitter.com/KnuX">@KnuX</a>, he told me he had a masterplan to secretly sneak the <a href="https://github.com/pry/pry"><code>pry</code></a> gem in to every Ruby project in Talkdesk. I had used <code>pry</code> before, and it seemed cool, but it did not stick with me. I was <em>putsing</em> my way through my Ruby programming... After talking a bit about it with him, I decided to give it a second try.</p>
+<p>Pry is an alternative to <code>irb</code>. It enables what <a href="https://twitter.com/banisterfiend">the author</a> calls <em>REPL driven programming</em>. Although his vision seems to be achievable considering the usefulness of this tool, I must confess I only use it for debugging purposes (at least yet). But is goes a long way in its debugging strand.</p>
+<p>So, on to the real stuff. Instead of having to write a long <code>puts</code> statement, I just inline this in my code:</p>
+<pre class="highlight"><code class="language-ruby"><span class="nb">require</span><span class="w"> </span><span class="s1">&#39;pry&#39;</span><span class="p">;</span><span class="w"> </span><span class="nb">binding</span><span class="o">.</span><span class="n">pry</span>
+</code></pre>
+<p>This will be the initial breakpoint in my code, in which I will be able to inspect variables much like you would do when you use <code>gdb</code> to debug C.</p>
+<p><img src="/img/debugging-ruby/1.png" alt="alt text" title="Initial breakpoint" /></p>
+<p>If I want to inspect variable <code>v1</code>, I just ask for its value.</p>
+<p><img src="/img/debugging-ruby/2.png" alt="alt text" title="Inspect v1" /></p>
+<p>We can call instance methods on the variables and check the result, as expected.</p>
+<p><img src="/img/debugging-ruby/3.png" alt="alt text" title="Inspect v2" /></p>
+<p>This is awesome! No more long <code>puts</code> and better, more powerful inspection!</p>
+<p>One thing about <code>gdb</code> is that it provides <code>step</code>, <code>next</code>, <code>break</code>, etc. out of the box. This is what I would like to have in <code>pry</code>. Turns out this is not possible to have with &quot;vanilla <code>pry</code>&quot;, but there is a whole community releasing plugins to <code>pry</code>, such as the awesome <a href="https://github.com/deivid-rodriguez/pry-byebug"><code>pry-byebug</code></a> which introduces the following commands:</p>
+<ul>
+<li><code>step</code> to move inside the current instruction</li>
+<li><code>next</code> to move past the current instruction</li>
+<li><code>finish</code> to step out of the current stack frame</li>
+<li><code>continue</code> to continue the program execution</li>
+<li><code>break</code> to add a breakpoint</li>
+</ul>
+<p><img src="/img/debugging-ruby/4.png" alt="alt text" title="After next" /></p>
+<p>This is über awesome! We can now inspect the flow of our programs in a much more controlled way. This helps a lot when debugging those reds you so eagerly want to turn green.</p>
+<p>If you start using <code>pry</code> a lot (like I now do), it might be useful for you to add the following to your <code>~/.pryrc</code>:</p>
+<pre class="highlight"><code class="language-ruby"><span class="k">if</span><span class="w"> </span><span class="n">defined?</span><span class="p">(</span><span class="no">PryByebug</span><span class="p">)</span>
+<span class="w">  </span><span class="no">Pry</span><span class="o">.</span><span class="n">commands</span><span class="o">.</span><span class="n">alias_command</span><span class="w"> </span><span class="s1">&#39;c&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;continue&#39;</span>
+<span class="w">  </span><span class="no">Pry</span><span class="o">.</span><span class="n">commands</span><span class="o">.</span><span class="n">alias_command</span><span class="w"> </span><span class="s1">&#39;s&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;step&#39;</span>
+<span class="w">  </span><span class="no">Pry</span><span class="o">.</span><span class="n">commands</span><span class="o">.</span><span class="n">alias_command</span><span class="w"> </span><span class="s1">&#39;n&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;next&#39;</span>
+<span class="w">  </span><span class="no">Pry</span><span class="o">.</span><span class="n">commands</span><span class="o">.</span><span class="n">alias_command</span><span class="w"> </span><span class="s1">&#39;f&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;finish&#39;</span>
+<span class="w">  </span><span class="no">Pry</span><span class="o">.</span><span class="n">commands</span><span class="o">.</span><span class="n">alias_command</span><span class="w"> </span><span class="s1">&#39;b&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;break&#39;</span>
+<span class="k">end</span>
+</code></pre>
+<p>This will allow you to simply call <code>n</code> when you want to call <code>next</code>, and so on. I also recommend you reading through <a href="https://github.com/deivid-rodriguez/pry-byebug#pry-byebug">the documentation of <code>pry-byebug</code></a> to get a better grasp of its possibilities.</p>
+<p>Say <strong>no</strong> to <code>puts</code>. Long live <code>pry</code>!</p>
+<p><em>Note: <a href="https://github.com/deivid-rodriguez/pry-byebug"><code>pry-byebug</code></a> is for MRI 2+. For projects using MRI 1.9.2+ check out <a href="https://github.com/nixme/pry-debugger"><code>pry-debugger</code></a> (or <a href="https://github.com/nixme/pry-nav"><code>pry-nav</code></a> for a <a href="https://github.com/cldwalker/debugger"><code>debugger</code></a>-free alternative).</em></p>
+
+    </div>
+
+    <nav class="post-nav" aria-label="Essay navigation">
+        
+        <a class="post-nav-link older" href="/2015/01/03/chameleon-character.html">
+            <span class="mono nav-kicker">← older</span>
+            <span class="nav-title">Chameleon Character</span>
+        </a>
+        
+        
+        <a class="post-nav-link newer" href="/2015/01/25/mocking-mongoid-creation-times.html">
+            <span class="mono nav-kicker">newer →</span>
+            <span class="nav-title">Mocking Mongoid Creation Times</span>
+        </a>
+        
+    </nav>
+</article>
+
+        </main>
+
+        <footer class="tui-footer mono">
+            <div class="footer-bar">
+                <span class="footer-path">~/dnlserrano</span>
+                <nav class="footer-links" aria-label="Elsewhere">
+                    
+                    <a href="https://github.com/dnlserrano" target="_blank" rel="noopener noreferrer">github</a>
+                    
+                    <a href="https://twitter.com/dnlserrano" target="_blank" rel="noopener noreferrer">twitter</a>
+                    
+                    <a href="https://linkedin.com/in/danieljdserrano" target="_blank" rel="noopener noreferrer">linkedin</a>
+                    
+                    <a href="https://news.ycombinator.com/user?id=dnlserrano" target="_blank" rel="noopener noreferrer">hackernews</a>
+                    
+                    <a href="https://huggingface.co/dnlserrano" target="_blank" rel="noopener noreferrer">huggingface</a>
+                    
+                    <a href="/feed.xml">rss</a>
+                    
+                </nav>
+            </div>
+            <div class="footer-meta">
+                <span>&copy; 2027 Daniel Serrano</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/llms.txt">llms.txt</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/sitemap.xml">sitemap</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>built static, no build pipeline</span>
+            </div>
+        </footer>
+    </div>
+    <script src="/js/theme.js" defer></script>
+    
+</body>
+</html>

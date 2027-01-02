@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0b0e14" id="meta-theme-color">
+    <title>ExUnit Deep Dive - dnlserrano</title>
+    <meta name="description" content="through the looking-glass">
+    
+    <link rel="canonical" href="https://dnlserrano.dev/2019/05/26/exunit-deep-dive.html">
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    <link rel="alternate" type="application/rss+xml" title="dnlserrano essays" href="/feed.xml">
+    <link rel="alternate" type="text/plain" title="LLM-friendly index" href="/llms.txt">
+
+    <meta property="og:site_name" content="dnlserrano">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="ExUnit Deep Dive">
+    <meta property="og:description" content="through the looking-glass">
+    <meta property="og:url" content="https://dnlserrano.dev/2019/05/26/exunit-deep-dive.html">
+    <meta property="og:image" content="https://dnlserrano.dev/img/covers/post-exunit-deep-dive.webp">
+    <meta property="article:published_time" content="2019-05-26">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:creator" content="@dnlserrano">
+    <meta name="twitter:title" content="ExUnit Deep Dive">
+    <meta name="twitter:description" content="through the looking-glass">
+    <meta name="twitter:image" content="https://dnlserrano.dev/img/covers/post-exunit-deep-dive.webp">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&amp;family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/syntax.css">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("theme") === "light") {
+                    document.documentElement.setAttribute("data-theme", "light");
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"ExUnit Deep Dive","description":"through the looking-glass","datePublished":"2019-05-26T11:54:00","dateModified":"2019-05-26T11:54:00","url":"https://dnlserrano.dev/2019/05/26/exunit-deep-dive.html","mainEntityOfPage":"https://dnlserrano.dev/2019/05/26/exunit-deep-dive.html","author":{"@type":"Person","name":"Daniel Serrano","url":"https://dnlserrano.dev"},"publisher":{"@type":"Person","name":"Daniel Serrano","url":"https://dnlserrano.dev"},"wordCount":2129,"image":"https://dnlserrano.dev/img/covers/post-exunit-deep-dive.webp"}</script>
+    <script>
+      if (document.location.hostname.search("dnlserrano") !== -1) {
+        (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+        (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+        m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+        })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+        ga('create', 'UA-51737462-1', 'auto');
+        ga('send', 'pageview');
+      }
+    </script>
+</head>
+<body class="is-post">
+    <a class="skip-link mono" href="#main">skip to content</a>
+    <div class="tui-shell">
+        <header class="tui-topbar">
+            <div class="topbar-main">
+                <a class="brand mono" href="/" aria-label="dnlserrano home">
+                    <span class="brand-prompt">~/</span>dnlserrano<span class="brand-cursor" aria-hidden="true">▌</span>
+                </a>
+                <nav class="tui-nav mono" aria-label="Main navigation">
+                    <a href="/" class="active" aria-current="page">essays</a>
+                    <a href="/about.html">about</a>
+                    <a href="/talks.html">talks</a>
+                    <a href="/feed.xml">rss</a>
+                </nav>
+                <button class="theme-toggle mono" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
+                    <span class="theme-icon" aria-hidden="true">◐</span>
+                    <span id="theme-label">light</span>
+                </button>
+            </div>
+        </header>
+
+        <main id="main" class="tui-main">
+
+<article class="essay">
+    <header class="essay-header">
+        <nav class="breadcrumb mono" aria-label="Breadcrumb">
+            <a href="/">~/essays</a><span aria-hidden="true">/</span><span>2019/05/26/exunit-deep-dive.html</span>
+        </nav>
+        <h1 class="essay-title">ExUnit Deep Dive</h1>
+        <p class="essay-subtitle">through the looking-glass</p>
+        <div class="essay-meta mono">
+            <time datetime="2019-05-26">May 26, 2019</time>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>Daniel Serrano</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>11 min read</span>
+        </div>
+    </header>
+
+    
+    <figure class="essay-cover">
+        <img src="/img/covers/post-exunit-deep-dive.webp" alt="Cover image for ExUnit Deep Dive" width="1600" height="900" fetchpriority="high" decoding="async">
+        <figcaption class="mono">photo by <a href="https://unsplash.com/@_louisreed" target="_blank" rel="noopener noreferrer">Louis Reed</a></figcaption>
+    </figure>
+    
+
+    <div class="prose">
+        <p>Elixir ships with <code>ex_unit</code>, its default testing framework. I never cease to be amazed at how fast <code>ex_unit</code> is. It also ships with a lot of nice handy features I end up using daily in my job. It is part of why developing Elixir is such a nice experience with fast feedback cycles and useful, simple error reporting.</p>
+<p>But what happens when we run <code>mix test</code>?</p>
+<pre class="highlight"><code class="language-text">......................................
+
+Finished in 1.9 seconds
+38 tests, 0 failures
+
+Randomized with seed 280579
+</code></pre>
+<p>Going into this, I had the feeling it was a bit of macro magic. I could guess <code>ex_unit</code> made use of BEAM processes in a clever way and that's what made it so fast. These were hunches, thoughts, ideas. It still wasn't concrete.</p>
+<p>What's really happening behind the curtains?</p>
+<p><em><strong>Disclaimer</strong>: The codebase analysed is Elixir <strong>v1.8.1</strong>.</em></p>
+<h1>Genesis</h1>
+<p>It all starts with the Elixir mix task for running the tests <code>Mix.Tasks.Test</code>. And as we'll see it ties nicely to our <code>test/test_helper.ex</code>.</p>
+<p>If we dive into the Elixir source code under <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/mix/lib/mix/tasks/test.ex"><code>lib/mix/lib/mix/tasks/test.ex</code></a> we can find the definition of the <code>mix test</code> task. It begins by defining a <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/mix/lib/mix/tasks/test.ex#L2-L33"><code>Cover</code> module</a> (we'll get there in a second). But it also defines a <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/mix/lib/mix/tasks/test.ex#L319"><code>run/1</code> callback</a>, like <a href="https://hexdocs.pm/mix/Mix.Task.html#c:run/1">any mix task</a>. It begins by <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/mix/lib/mix/tasks/test.ex#L320">parsing the options</a> passed on to ExUnit, it does some <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/mix/lib/mix/tasks/test.ex#L322-L344">sanity checks and chore</a>, and finally decides whether or not to <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/mix/lib/mix/tasks/test.ex#L346-L352">setup the coverage tool</a>:</p>
+<pre class="highlight"><code class="language-elixir"><span class="na">@cover</span><span class="w"> </span><span class="p">[</span><span class="ss">output</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;cover&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">tool</span><span class="p">:</span><span class="w"> </span><span class="nc">Cover</span><span class="p">]</span>
+
+<span class="n">...</span>
+
+<span class="kd">def</span><span class="w"> </span><span class="n">run</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
+<span class="w">  </span><span class="n">...</span>
+
+<span class="w">  </span><span class="n">cover</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">opts</span><span class="p">[</span><span class="ss">:cover</span><span class="p">]</span><span class="w"> </span><span class="k">do</span>
+<span class="w">      </span><span class="n">compile_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Mix.Project</span><span class="o">.</span><span class="n">compile_path</span><span class="p">(</span><span class="n">project</span><span class="p">)</span>
+<span class="w">      </span><span class="n">cover</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Keyword</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="na">@cover</span><span class="p">,</span><span class="w"> </span><span class="n">project</span><span class="p">[</span><span class="ss">:test_coverage</span><span class="p">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">[])</span>
+<span class="w">      </span><span class="n">cover</span><span class="p">[</span><span class="ss">:tool</span><span class="p">]</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">compile_path</span><span class="p">,</span><span class="w"> </span><span class="n">cover</span><span class="p">)</span>
+<span class="w">    </span><span class="k">end</span>
+
+<span class="w">  </span><span class="n">...</span>
+<span class="k">end</span>
+</code></pre>
+<p>The cover tool is set to <code>Cover</code>, the module we saw defined earlier. You can analyse the source code to find that <code>Cover</code> is nothing but a custom module defining a nice wrapper around the Erlang <code>:cover</code> tool. Among other things, it simplifies the way of reporting code coverage and provides ways of exporting coverage results to HTML and textual (or <em>&quot;console&quot;</em>) outputs.</p>
+<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">Cover</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">start</span><span class="p">(</span><span class="n">compile_path</span><span class="p">,</span><span class="w"> </span><span class="n">opts</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="n">...</span>
+
+<span class="w">      </span><span class="ss">:cover</span><span class="o">.</span><span class="n">compile_beam_directory</span><span class="p">(</span><span class="n">compile_path</span><span class="w"> </span><span class="o">|&gt;</span><span class="w"> </span><span class="n">to_charlist</span><span class="p">)</span>
+
+<span class="w">    </span><span class="n">...</span>
+
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">      </span><span class="nc">Mix</span><span class="o">.</span><span class="n">shell</span><span class="p">()</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Generating cover results ...</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="w">      </span><span class="p">{</span><span class="ss">:result</span><span class="p">,</span><span class="w"> </span><span class="n">ok</span><span class="p">,</span><span class="w"> </span><span class="n">_fail</span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ss">:cover</span><span class="o">.</span><span class="n">analyse</span><span class="p">(</span><span class="ss">:coverage</span><span class="p">,</span><span class="w"> </span><span class="ss">:line</span><span class="p">)</span>
+
+<span class="w">      </span><span class="n">...</span>
+<span class="w">        </span><span class="n">console</span><span class="p">(</span><span class="n">module_results</span><span class="p">,</span><span class="w"> </span><span class="n">totals</span><span class="p">,</span><span class="w"> </span><span class="n">summary_opts</span><span class="p">)</span>
+<span class="w">      </span><span class="n">...</span>
+
+<span class="w">      </span><span class="n">html</span><span class="p">(</span><span class="n">module_results</span><span class="p">,</span><span class="w"> </span><span class="n">opts</span><span class="p">)</span>
+<span class="w">  </span><span class="k">end</span>
+<span class="k">end</span>
+</code></pre>
+<p><code>Cover.start/2</code> instructs the BEAM to track coverage over the files on the project's compile path. It then goes on to return a function which, once run, will do the actual exporting of the results displaying the result in the console, as well as producing an HTML coverage file.</p>
+<p>Let's get back to the <code>run/1</code> callback of the mix task.</p>
+<p>It <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/mix/lib/mix/tasks/test.ex#L354-L386">does some house-cleaning and knob adjusting</a> to, among other things, load our app, configure our ExUnit command line options once again and filter the allowed test files to be run.</p>
+<p>And <strong>only then</strong>, actually <strong>requires and runs</strong> the code defined in our test files.</p>
+<pre class="highlight"><code class="language-elixir"><span class="kn">alias</span><span class="w"> </span><span class="nc">Mix.Compilers.Test</span><span class="p">,</span><span class="w"> </span><span class="ss">as</span><span class="p">:</span><span class="w"> </span><span class="nc">CT</span>
+
+<span class="n">...</span>
+
+<span class="kd">def</span><span class="w"> </span><span class="n">run</span><span class="p">(</span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="n">...</span>
+
+<span class="w">  </span><span class="k">case</span><span class="w"> </span><span class="nc">CT</span><span class="o">.</span><span class="n">require_and_run</span><span class="p">(</span><span class="n">matched_test_files</span><span class="p">,</span><span class="w"> </span><span class="n">test_paths</span><span class="p">,</span><span class="w"> </span><span class="n">opts</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="p">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="p">%{</span><span class="ss">excluded</span><span class="p">:</span><span class="w"> </span><span class="n">excluded</span><span class="p">,</span><span class="w"> </span><span class="ss">failures</span><span class="p">:</span><span class="w"> </span><span class="n">failures</span><span class="p">,</span><span class="w"> </span><span class="ss">total</span><span class="p">:</span><span class="w"> </span><span class="n">total</span><span class="p">}}</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">      </span><span class="n">cover</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">cover</span><span class="o">.</span><span class="p">()</span>
+
+<span class="w">      </span><span class="n">...</span>
+
+<span class="w">      </span><span class="k">cond</span><span class="w"> </span><span class="k">do</span>
+<span class="w">        </span><span class="n">...</span>
+
+<span class="w">        </span><span class="n">failures</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">          </span><span class="nc">System</span><span class="o">.</span><span class="n">at_exit</span><span class="p">(</span><span class="k">fn</span><span class="w"> </span><span class="bp">_</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">exit</span><span class="p">({</span><span class="ss">:shutdown</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">})</span><span class="w"> </span><span class="k">end</span><span class="p">)</span>
+
+<span class="w">    </span><span class="n">...</span>
+<span class="w">  </span><span class="k">end</span>
+<span class="k">end</span>
+</code></pre>
+<p>We get back the excluded, failures and total amount of test files that were run. If we had failures (and provided we didn't use the <code>--raise</code> or <code>--only</code> options), we fall into the <code>failures &gt; 0</code> clause. In such case, we register a <a href="https://hexdocs.pm/elixir/Kernel.html#exit/1-cli-exits">&quot;CLI exit&quot;</a> with exit code <code>1</code> (instead of <code>0</code> for a successful exit) as the task's <a href="https://hexdocs.pm/elixir/System.html#at_exit/1">exit handler function</a>. If everything is green, on the other hand, we fallback to a normal exit not having to register a special &quot;CLI exit&quot; for that effect.</p>
+<h1>One Level Deep</h1>
+<p>At this point we have a bird's eye view of how this process of running our tests starts (configuring <code>ex_unit</code>, setting up the code coverage analysis tool and selecting the allowed test files to run) and a glimpse at how it ends (requiring those files, running them and analysing the results).</p>
+<p>Now, let's go a level deep, and see exactly how <code>ex_unit</code> achieves the incredible level of parallelism it has come to be known for in actually requiring and running the tests.</p>
+<p>As we previously saw, the starting point is <code>CT</code> (an <code>alias</code> for <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/mix/lib/mix/compilers/test.ex#L1"><code>Mix.Compilers.Test</code></a>) which is a custom compiler specific for our testing purposes. <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/mix/lib/mix/compilers/test.ex#L23"><code>CT.require_and_run/3</code></a> does some more chore for particular use cases and then it moves on to the really meaty part.</p>
+<pre class="highlight"><code class="language-elixir"><span class="kd">def</span><span class="w"> </span><span class="n">require_and_run</span><span class="p">(</span><span class="n">matched_test_files</span><span class="p">,</span><span class="w"> </span><span class="n">test_paths</span><span class="p">,</span><span class="w"> </span><span class="n">opts</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="n">...</span>
+
+<span class="w">  </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Task</span><span class="o">.</span><span class="n">async</span><span class="p">(</span><span class="nc">ExUnit</span><span class="p">,</span><span class="w"> </span><span class="ss">:run</span><span class="p">,</span><span class="w"> </span><span class="p">[])</span>
+
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="nc">Kernel.ParallelCompiler</span><span class="o">.</span><span class="kn">require</span><span class="p">(</span><span class="n">test_files</span><span class="p">,</span><span class="w"> </span><span class="n">parallel_require_callbacks</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">      </span><span class="p">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="bp">_</span><span class="p">,</span><span class="w"> </span><span class="bp">_</span><span class="p">}</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="ss">:ok</span>
+<span class="w">      </span><span class="p">{</span><span class="ss">:error</span><span class="p">,</span><span class="w"> </span><span class="bp">_</span><span class="p">,</span><span class="w"> </span><span class="bp">_</span><span class="p">}</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">exit</span><span class="p">({</span><span class="ss">:shutdown</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">})</span>
+<span class="w">    </span><span class="k">end</span>
+
+<span class="w">    </span><span class="nc">ExUnit.Server</span><span class="o">.</span><span class="n">modules_loaded</span><span class="p">()</span>
+<span class="w">    </span><span class="p">%{</span><span class="ss">failures</span><span class="p">:</span><span class="w"> </span><span class="n">failures</span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Task</span><span class="o">.</span><span class="n">await</span><span class="p">(</span><span class="n">task</span><span class="p">,</span><span class="w"> </span><span class="ss">:infinity</span><span class="p">)</span>
+
+<span class="w">    </span><span class="n">...</span>
+
+<span class="w">    </span><span class="p">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">...</span>
+<span class="w">  </span><span class="k">end</span>
+<span class="k">end</span>
+</code></pre>
+<p>It creates an asynchronous task for running <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit.ex#L332-L335"><code>ExUnit.run/1</code></a> which will be awaited on after we instruct <code>Kernel.ParallelCompiler</code> to require our test files and ensure modules are loaded (via <code>ExUnit.Server.modules_loaded/0</code>).</p>
+<hr />
+<h4><em>Note #1</em></h4>
+<p><em>At this point you might be wondering where this <code>ExUnit.Server</code> process (a <code>GenServer</code>) gets started. It is <a href="https://hexdocs.pm/mix/Mix.Tasks.Compile.App.html"><code>:registered</code></a> in <code>ex_unit</code>'s <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/mix.exs#L14"><code>mix.exs</code></a> file.</em></p>
+<p><em>As per the Mix documentation:</em></p>
+<blockquote>
+<p><em><code>:registered</code> - the name of all registered processes in the application. If your application defines a local GenServer with name <code>MyServer</code>, it is recommended to add <code>MyServer</code> to this list. It is most useful in detecting conflicts between applications that register the same names.</em></p>
+</blockquote>
+<p><em>This is just informational and a preventive measure when dealing with other applications, though. Where it really gets spawned is in <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit.ex#L182"><code>ExUnit.start/1</code></a>, which you will have to call as part of your <code>test/test_helper.exs</code>. That's what kicks off <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit.ex#L160-L169"><code>ExUnit.start/2</code></a> creating the <code>ExUnit.Supervisor</code> with <code>ExUnit.Server</code>, <code>ExUnit.CaptureServer</code> and <code>ExUnit.OnExitHandler</code> under its wing.</em></p>
+<p><em>Now you know why the <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit.ex#L50-L53">minimal setup for <code>test/test_helpers.exs</code></a> is a single-line file reading <code>ExUnit.start()</code>.</em> 😉</p>
+<hr />
+<p>That's quite a bit to digest. To recap, we start a process for running <code>ExUnit.run/1</code> via an async <em>task</em> and that will be <em>doing some work</em> as tests are parallel-compiled. When the work is finished we <em>await</em> on that process (the <em>task</em>) to end and it will return back the structure with failures and other info (excluded, total, etc.). Parallel compilation is achieved using <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/elixir/lib/kernel/parallel_compiler.ex#L106"><code>Kernel.ParallelCompiler.require/2</code></a>.</p>
+<hr />
+<h4><em>Note #2</em></h4>
+<p><em>That's a lot of compilers. We've compiled our app from source, called <code>Mix.Compilers.Test</code> and now <code>Kernel.ParallelCompiler</code>. Before we continue, I want to take a brief moment to explain as best as I can the importance of the compilation process in <code>ex_unit</code> and a bit of the way it works.</em></p>
+<p><em>Compilers are important in <code>ex_unit</code> because of the <code>ExUnit.Case</code> clause you annotate your test modules with.</em></p>
+<p><em>During test compilation we require the tests to be run via <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/mix/lib/mix/compilers/test.ex#L23"><code>CT.require_and_run/3</code></a>. That compiles the test code in parallel as we saw (via <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/mix/lib/mix/compilers/test.ex#L39"><code>Kernel.ParallelCompiler.require/2</code></a>). When you do <code>use ExUnit.Case</code> at the top of your Elixir tests, you're adding some specific behaviour whereby each time you use <code>test</code> you really end up telling the compiler to unfold <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/case.ex#L270-L293">a macro</a> that <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/case.ex#L290">registers a test</a>.</em></p>
+<pre class="highlight"><code class="language-elixir"><span class="kd">def</span><span class="w"> </span><span class="n">register_test</span><span class="p">(%{</span><span class="ss">module</span><span class="p">:</span><span class="w"> </span><span class="n">mod</span><span class="p">,</span><span class="w"> </span><span class="ss">file</span><span class="p">:</span><span class="w"> </span><span class="n">file</span><span class="p">,</span><span class="w"> </span><span class="ss">line</span><span class="p">:</span><span class="w"> </span><span class="n">line</span><span class="p">},</span><span class="w"> </span><span class="n">test_type</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">tags</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="n">...</span>
+
+<span class="w">  </span><span class="n">tags</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="p">(</span><span class="n">tags</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">tag</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">describetag</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">moduletag</span><span class="p">)</span>
+<span class="w">    </span><span class="o">|&gt;</span><span class="w"> </span><span class="n">normalize_tags</span>
+<span class="w">    </span><span class="o">|&gt;</span><span class="w"> </span><span class="n">validate_tags</span>
+<span class="w">    </span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">Map</span><span class="o">.</span><span class="n">merge</span><span class="p">(%{</span>
+<span class="w">      </span><span class="ss">line</span><span class="p">:</span><span class="w"> </span><span class="n">line</span><span class="p">,</span>
+<span class="w">      </span><span class="ss">file</span><span class="p">:</span><span class="w"> </span><span class="n">file</span><span class="p">,</span>
+<span class="w">      </span><span class="ss">registered</span><span class="p">:</span><span class="w"> </span><span class="n">registered</span><span class="p">,</span>
+<span class="w">      </span><span class="ss">async</span><span class="p">:</span><span class="w"> </span><span class="n">async</span><span class="p">,</span>
+<span class="w">      </span><span class="ss">describe</span><span class="p">:</span><span class="w"> </span><span class="n">describe</span><span class="p">,</span>
+<span class="w">      </span><span class="ss">describe_line</span><span class="p">:</span><span class="w"> </span><span class="n">describe_line</span><span class="p">,</span>
+<span class="w">      </span><span class="ss">test_type</span><span class="p">:</span><span class="w"> </span><span class="n">test_type</span>
+<span class="w">    </span><span class="p">})</span>
+
+<span class="w">  </span><span class="n">test</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">%</span><span class="nc">ExUnit.Test</span><span class="p">{</span><span class="ss">name</span><span class="p">:</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="ss">case</span><span class="p">:</span><span class="w"> </span><span class="n">mod</span><span class="p">,</span><span class="w"> </span><span class="ss">tags</span><span class="p">:</span><span class="w"> </span><span class="n">tags</span><span class="p">,</span><span class="w"> </span><span class="ss">module</span><span class="p">:</span><span class="w"> </span><span class="n">mod</span><span class="p">}</span>
+<span class="w">  </span><span class="nc">Module</span><span class="o">.</span><span class="n">put_attribute</span><span class="p">(</span><span class="n">mod</span><span class="p">,</span><span class="w"> </span><span class="ss">:ex_unit_tests</span><span class="p">,</span><span class="w"> </span><span class="n">test</span><span class="p">)</span>
+
+<span class="w">  </span><span class="n">...</span>
+<span class="k">end</span>
+</code></pre>
+<p><em><a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/case.ex#L447">Registering a test</a> encompasses gathering all the needed info about the said test and fitting it nicely into a structure representing that test (via <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit.ex#L86-L112"><code>ExUnit.Test</code></a>). Then we <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/case.ex#L489-L490">add that test</a> to the <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/case.ex#L237">accumulating</a> module attribute <code>@ex_unit_tests</code>.</em></p>
+<p><em><code>Kernel.ParallelCompiler.require/2</code> will be responsible for requiring all of the test files in parallel, registering each test.</em></p>
+<hr />
+<p>Back to <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/mix/lib/mix/compilers/test.ex#L23"><code>CT.require_and_run/3</code></a>. Long story short, <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/runner.ex#L8-L32"><code>ExUnit.Runner.run/2</code></a> <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit.ex#L334">gets called</a> with <code>ex_unit</code>'s current configuration options (via the <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/mix/lib/mix/compilers/test.ex#L36"><em>async</em> Task</a> we mentioned) and the purpose for that is to have the runner ready to handle parallel compilation, as we discussed.</p>
+<pre class="highlight"><code class="language-elixir"><span class="kn">alias</span><span class="w"> </span><span class="nc">ExUnit.EventManager</span><span class="p">,</span><span class="w"> </span><span class="ss">as</span><span class="p">:</span><span class="w"> </span><span class="nc">EM</span>
+
+<span class="kd">def</span><span class="w"> </span><span class="n">run</span><span class="p">(</span><span class="n">opts</span><span class="p">,</span><span class="w"> </span><span class="n">load_us</span><span class="p">)</span><span class="w"> </span><span class="ow">when</span><span class="w"> </span><span class="p">(</span><span class="n">is_integer</span><span class="p">(</span><span class="n">load_us</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">is_nil</span><span class="p">(</span><span class="n">load_us</span><span class="p">))</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="n">is_list</span><span class="p">(</span><span class="n">opts</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="n">...</span>
+
+<span class="w">  </span><span class="p">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">manager</span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">EM</span><span class="o">.</span><span class="n">start_link</span><span class="p">()</span>
+<span class="w">  </span><span class="p">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">stats_pid</span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">EM</span><span class="o">.</span><span class="n">add_handler</span><span class="p">(</span><span class="n">manager</span><span class="p">,</span><span class="w"> </span><span class="nc">ExUnit.RunnerStats</span><span class="p">,</span><span class="w"> </span><span class="n">opts</span><span class="p">)</span>
+<span class="w">  </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">configure</span><span class="p">(</span><span class="n">opts</span><span class="p">,</span><span class="w"> </span><span class="n">manager</span><span class="p">,</span><span class="w"> </span><span class="n">self</span><span class="p">(),</span><span class="w"> </span><span class="n">stats_pid</span><span class="p">)</span>
+
+<span class="w">  </span><span class="n">...</span>
+
+<span class="w">      </span><span class="nc">EM</span><span class="o">.</span><span class="n">suite_started</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">manager</span><span class="p">,</span><span class="w"> </span><span class="n">opts</span><span class="p">)</span>
+<span class="w">      </span><span class="n">loop</span><span class="p">(</span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="ss">:async</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+
+<span class="w">  </span><span class="n">...</span>
+
+<span class="w">  </span><span class="nc">EM</span><span class="o">.</span><span class="n">suite_finished</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">manager</span><span class="p">,</span><span class="w"> </span><span class="n">run_us</span><span class="p">,</span><span class="w"> </span><span class="n">load_us</span><span class="p">)</span>
+<span class="w">  </span><span class="n">stats</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">ExUnit.RunnerStats</span><span class="o">.</span><span class="n">stats</span><span class="p">(</span><span class="n">stats_pid</span><span class="p">)</span>
+<span class="w">  </span><span class="nc">EM</span><span class="o">.</span><span class="n">stop</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">manager</span><span class="p">)</span>
+
+<span class="w">  </span><span class="n">...</span>
+
+<span class="w">  </span><span class="n">stats</span>
+<span class="k">end</span>
+
+<span class="kd">defp</span><span class="w"> </span><span class="n">configure</span><span class="p">(</span><span class="n">opts</span><span class="p">,</span><span class="w"> </span><span class="n">manager</span><span class="p">,</span><span class="w"> </span><span class="n">runner_pid</span><span class="p">,</span><span class="w"> </span><span class="n">stats_pid</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="nc">Enum</span><span class="o">.</span><span class="n">each</span><span class="p">(</span><span class="n">opts</span><span class="p">[</span><span class="ss">:formatters</span><span class="p">],</span><span class="w"> </span><span class="o">&amp;</span><span class="nc">EM</span><span class="o">.</span><span class="n">add_handler</span><span class="p">(</span><span class="n">manager</span><span class="p">,</span><span class="w"> </span><span class="ni">&amp;1</span><span class="p">,</span><span class="w"> </span><span class="n">opts</span><span class="p">))</span>
+
+<span class="w">  </span><span class="n">...</span>
+<span class="k">end</span>
+</code></pre>
+<p>Among other things, <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/event_manager.ex#L1"><code>ExUnit.EventManager</code></a> is started and a handler for test statistics is added (<a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/runner_stats.ex#L1"><code>ExUnit.RunnerStats</code></a>), as well as for each formatter (<a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/mix.exs#L27">by default <code>ExUnit.CLIFormatter</code></a>).</p>
+<p><code>ExUnit.EventManager</code> is an incredible piece in all of <code>ex_unit</code>'s design. It is the mechanism through which you can hook into the various callbacks the testing framework provides to know when events such as <code>:test_started</code>, <code>:test_finished</code>, <code>:max_failures_reached</code> and so on happened. It leverages <a href="http://erlang.org/doc/man/gen_event.html"><code>:gen_event</code></a> and <a href="https://hexdocs.pm/elixir/DynamicSupervisor.html"><code>DynamicSupervisor</code></a> to notify the various handlers whenever a relevant event occurs.</p>
+<hr />
+<h4><em>Note #3</em></h4>
+<p><code>ExUnit.EventManager</code> is what powers the simplicity of, e.g., <a href="https://github.com/victorolinasc/junit-formatter"><code>junit_formatter</code></a> which we all love so much to have nice JUnit-like formatting of our tests in build systems like Jenkins. Implementing it is a breeze thanks to the simple callback functions this <a href="https://github.com/victorolinasc/junit-formatter/blob/master/lib/formatter.ex#L68-L84">formatter</a> needs to handle.</p>
+<hr />
+<p><a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/runner.ex#L18">Continuing on <code>ExUnit.Runner.run/2</code></a>, <code>ExUnit.EventManager</code> is notified for <code>:suite_started</code> and <strong>the <em>holy</em> <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/runner.ex#L19"><code>loop</code></a> begins</strong>.</p>
+<p>When it reaches the end the event manager (<code>EM</code>) is notified for <code>:suite_finished</code>, tests stats are collected, event manager is stopped and <em>&quot;after suite&quot;</em> callbacks get called. But what exactly is happening in that loop?</p>
+<h1>Holy test loop</h1>
+<p>This is where everything comes together.</p>
+<pre class="highlight"><code class="language-elixir"><span class="kd">defp</span><span class="w"> </span><span class="n">loop</span><span class="p">(</span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="ss">:async</span><span class="p">,</span><span class="w"> </span><span class="n">taken</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="n">available</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config</span><span class="o">.</span><span class="n">max_cases</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">taken</span>
+
+<span class="w">  </span><span class="k">cond</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="c1"># No modules available, wait for one</span>
+<span class="w">    </span><span class="n">available</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">      </span><span class="n">wait_until_available</span><span class="p">(</span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="ss">:async</span><span class="p">,</span><span class="w"> </span><span class="n">taken</span><span class="p">)</span>
+
+<span class="w">    </span><span class="c1"># Slots are available, start with async modules</span>
+<span class="w">    </span><span class="n">modules</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">ExUnit.Server</span><span class="o">.</span><span class="n">take_async_modules</span><span class="p">(</span><span class="n">available</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">      </span><span class="n">spawn_modules</span><span class="p">(</span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="n">modules</span><span class="p">,</span><span class="w"> </span><span class="ss">:async</span><span class="p">,</span><span class="w"> </span><span class="n">taken</span><span class="p">)</span>
+
+<span class="w">    </span><span class="no">true</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">      </span><span class="n">modules</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">ExUnit.Server</span><span class="o">.</span><span class="n">take_sync_modules</span><span class="p">()</span>
+<span class="w">      </span><span class="n">loop</span><span class="p">(</span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="n">modules</span><span class="p">,</span><span class="w"> </span><span class="n">taken</span><span class="p">)</span>
+<span class="w">  </span><span class="k">end</span>
+<span class="k">end</span>
+</code></pre>
+<p>From <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit.ex#L246-L248"><code>ExUnit</code></a>, we get a hint at what is happening in the top line.</p>
+<pre class="highlight"><code class="language-text">* `:max_cases` - maximum number of tests to run in parallel. Only tests from
+  different modules run in parallel. It defaults to `System.schedulers_online * 2`
+  to optimize both CPU-bound and IO-bound tests;
+</code></pre>
+<p>So here we're choosing the number of modules we should <em>take</em> to run in parallel. If we don't have any slots available, we wait. That's not the case. Given we've taken no modules yet, we'll start by taking double the number of online schedulers the BEAM provides us (<code>8</code> in my machine). We start with async modules, as it is (again) hinted in the comments.</p>
+<p>We get the modules to be run first by calling <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/server.ex#L23-L26"><code>ExUnit.Server.take_async_modules/1</code></a>, which in turn runs the appropriate <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/server.ex#L47-L49"><code>handle_call/3</code> callback</a>.</p>
+<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">ExUnit.Server</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="n">...</span>
+
+<span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">take_async_modules</span><span class="p">(</span><span class="n">count</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="n">timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Application</span><span class="o">.</span><span class="n">fetch_env!</span><span class="p">(</span><span class="ss">:ex_unit</span><span class="p">,</span><span class="w"> </span><span class="ss">:module_load_timeout</span><span class="p">)</span>
+<span class="w">    </span><span class="nc">GenServer</span><span class="o">.</span><span class="n">call</span><span class="p">(</span><span class="na">@name</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="ss">:take_async_modules</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">},</span><span class="w"> </span><span class="n">timeout</span><span class="p">)</span>
+<span class="w">  </span><span class="k">end</span>
+
+<span class="w">  </span><span class="n">...</span>
+
+<span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">handle_call</span><span class="p">({</span><span class="ss">:take_async_modules</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">},</span><span class="w"> </span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="p">%{</span><span class="ss">waiting</span><span class="p">:</span><span class="w"> </span><span class="no">nil</span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">state</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="p">{</span><span class="ss">:noreply</span><span class="p">,</span><span class="w"> </span><span class="n">take_modules</span><span class="p">(%{</span><span class="n">state</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="ss">waiting</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">}})}</span>
+<span class="w">  </span><span class="k">end</span>
+
+<span class="w">  </span><span class="n">...</span>
+
+<span class="w">  </span><span class="kd">defp</span><span class="w"> </span><span class="n">take_modules</span><span class="p">(%{</span><span class="ss">waiting</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">},</span><span class="w"> </span><span class="ss">async_modules</span><span class="p">:</span><span class="w"> </span><span class="n">modules</span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">state</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="p">{</span><span class="n">reply</span><span class="p">,</span><span class="w"> </span><span class="n">modules</span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Enum</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">modules</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">)</span>
+<span class="w">    </span><span class="nc">GenServer</span><span class="o">.</span><span class="n">reply</span><span class="p">(</span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="n">reply</span><span class="p">)</span>
+<span class="w">    </span><span class="p">%{</span><span class="n">state</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="ss">async_modules</span><span class="p">:</span><span class="w"> </span><span class="n">modules</span><span class="p">,</span><span class="w"> </span><span class="ss">waiting</span><span class="p">:</span><span class="w"> </span><span class="no">nil</span><span class="p">}</span>
+<span class="w">  </span><span class="k">end</span>
+<span class="k">end</span>
+</code></pre>
+<p>These modules are handed over to the calling process by means of calling <code>GenServer.reply(from, reply)</code>. Notice the modules are retrieved from <code>ExUnit.Server</code>'s running state. But how did the modules get there in the first place?</p>
+<p>This is one of those Aha! moments. Stay with me.</p>
+<pre class="highlight"><code class="language-elixir"><span class="kd">def</span><span class="w"> </span><span class="n">__after_compile__</span><span class="p">(%{</span><span class="ss">module</span><span class="p">:</span><span class="w"> </span><span class="n">module</span><span class="p">},</span><span class="w"> </span><span class="bp">_</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="nc">Module</span><span class="o">.</span><span class="n">get_attribute</span><span class="p">(</span><span class="n">module</span><span class="p">,</span><span class="w"> </span><span class="ss">:ex_unit_async</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="nc">ExUnit.Server</span><span class="o">.</span><span class="n">add_async_module</span><span class="p">(</span><span class="n">module</span><span class="p">)</span>
+<span class="w">  </span><span class="k">else</span>
+<span class="w">    </span><span class="nc">ExUnit.Server</span><span class="o">.</span><span class="n">add_sync_module</span><span class="p">(</span><span class="n">module</span><span class="p">)</span>
+<span class="w">  </span><span class="k">end</span>
+<span class="k">end</span>
+</code></pre>
+<p>Remember <code>ExUnit.Case</code>? It defines an <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/case.ex#L427-L433"><code>__after_compile__</code></a> <a href="https://hexdocs.pm/elixir/Module.html#module-after_compile">hook</a> on each test module to conditonally add it in a sync or async fashion to the test suite (via <code>ExUnit.Server</code>).</p>
+<p>As test modules are being compiled, they're being added to <code>ExUnit.Server</code> and then picked up by the same <code>ExUnit.Server</code> when some other resource requests it a specific amount of modules to <em>take</em> (i.e., for which to run its tests).</p>
+<p>The <em>holy loop</em> continues until <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/runner.ex#L73-L75">we're left with sync modules only</a>. You can explore the code to understand exactly at what moments (and how) messages are passed between processes to guarantee all tests are run and failures are guaranteed to be safely bubbled up to the user.</p>
+<p>The crux of it though is understanding exactly how a test ends up running. It happens in the private function <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/runner.ex#L354-L360"><code>ExUnit.Runner.exec_test/1</code></a>:</p>
+<pre class="highlight"><code class="language-elixir"><span class="kd">defp</span><span class="w"> </span><span class="n">exec_test</span><span class="p">(%</span><span class="nc">ExUnit.Test</span><span class="p">{</span><span class="ss">module</span><span class="p">:</span><span class="w"> </span><span class="n">module</span><span class="p">,</span><span class="w"> </span><span class="ss">name</span><span class="p">:</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="ss">tags</span><span class="p">:</span><span class="w"> </span><span class="n">context</span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">test</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="n">apply</span><span class="p">(</span><span class="n">module</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">context</span><span class="p">])</span>
+<span class="w">  </span><span class="n">test</span>
+<span class="k">catch</span>
+<span class="w">  </span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">    </span><span class="p">%{</span><span class="n">test</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="ss">state</span><span class="p">:</span><span class="w"> </span><span class="n">failed</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="n">error</span><span class="p">,</span><span class="w"> </span><span class="n">prune_stacktrace</span><span class="p">(</span><span class="n">__STACKTRACE__</span><span class="p">))}</span>
+<span class="k">end</span>
+</code></pre>
+<p>Running the test entails <a href="https://hexdocs.pm/elixir/Kernel.html#apply/3"><code>apply</code>ing</a> a function from the test module given that test context. The function that is called gets defined by the <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/case.ex#L291"><code>test</code> macro</a>. The name of that function is given by the name you gave to that specific test (e.g., <code>:&quot;removes the item from the queue&quot;</code>).</p>
+<p>Inside each of the <code>test</code>s we define, we use <code>assert</code> to confirm the behaviour we expect from our tests. As you can probably guess by now, <code>assert</code> is the <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/assertions.ex#L104">macro</a> (with <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/assertions.ex#L154">different</a> <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/assertions.ex#L169">variations</a>) that will cause the test to either <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/assertions.ex#L179">raise an error</a> or not.</p>
+<p>If running the test fails, we catch the error and tag the test as a failure. Otherwise, nothing to see here. We move along returning the test back without changing its <code>state</code>, which as we've previously seen in <code>ExUnit.CLIFormatter</code> <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/ex_unit/lib/ex_unit/cli_formatter.ex#L44-L56">means it was a success</a>.</p>
+<p>All tests run. Macros and spawned processes in a perfectly orchestrated dance of messages and pattern-matching. The test suite ends. Failures are reported back to the user. Analyse, fix, rinse and repeat until green.</p>
+<h1>Conclusions</h1>
+<p>ExUnit is a hell of a framework, and I say that in the best possible way.</p>
+<p>Even though we went in a bit deep on this blog post, we've only touched a small part of what ExUnit does and how it achieves it. There are <a href="https://github.com/elixir-lang/elixir/blob/v1.8.1/lib/mix/lib/mix/tasks/test.ex#L146-L180">plenty of optional switches available</a>. Analysing each would take us through lots of different areas of the codebase and would have us learn much more!</p>
+<p>I hope I was able to show you how ExUnit takes the most out of Elixir and the BEAM. It leverages the <a href="https://8thlight.com/blog/patrick-gombert/2013/11/26/lispy-elixir.html"><em>&quot;Lispy&quot;</em> macro system from Elixir</a> while also taking advantage of processes and message passing between them to achieve a highly concurrent solution for running our tests in a greatly optimized manner. On top of that, the testing framework provides callback mechanisms that allow you to hook into the <em>process</em> (pun not intended) of running the tests, which can open a myriad of possibilities.</p>
+<p>I have looked deeply into how ExUnit works because I have this idea for a project. I have learned about mutation testing a while back. First in a Ruby meetup here in Portugal where someone presented about <a href="https://github.com/mbj/mutant"><code>mutant</code></a>. Then a colleague of mine talked again about it at a Tech Catchup (a tech event we do at the company I work at, <a href="https://onfido.com">Onfido</a>). And most recently, a friend of mine <a href="https://www.youtube.com/watch?v=DYx-GQ1UoKM">presented about it</a> and talked about how they're using it at the company he works at, this time using the JVM-specific <a href="http://pitest.org/"><code>pitest</code></a> framework. I have something in the works, very rough at this point in time for our beloved Elixir. More news soon... maybe?</p>
+<h4>Acknowledgments</h4>
+<p><a href="https://twitter.com/whatyouhide/status/1122523444044759040">This tweet</a> from Andrea Leopardi (<a href="https://twitter.com/whatyouhide"><code>@whatyouhide</code></a>) helped me try out hypothesis by quickly changing the Elixir source code for ExUnit locally (i.e., in my machine) using <a href="https://asdf-vm.com/"><code>asdf</code></a>, ultimately contributing to my understanding of some details of the workflow of ExUnit.</p>
+
+    </div>
+
+    <nav class="post-nav" aria-label="Essay navigation">
+        
+        <a class="post-nav-link older" href="/2019/03/10/elixir-nifs.html">
+            <span class="mono nav-kicker">← older</span>
+            <span class="nav-title">Playing with FFmpeg C code in Elixir</span>
+        </a>
+        
+        
+        <a class="post-nav-link newer" href="/2019/07/22/exavier-mutation-testing-elixir.html">
+            <span class="mono nav-kicker">newer →</span>
+            <span class="nav-title">Mutation testing in Elixir</span>
+        </a>
+        
+    </nav>
+</article>
+
+        </main>
+
+        <footer class="tui-footer mono">
+            <div class="footer-bar">
+                <span class="footer-path">~/dnlserrano</span>
+                <nav class="footer-links" aria-label="Elsewhere">
+                    
+                    <a href="https://github.com/dnlserrano" target="_blank" rel="noopener noreferrer">github</a>
+                    
+                    <a href="https://twitter.com/dnlserrano" target="_blank" rel="noopener noreferrer">twitter</a>
+                    
+                    <a href="https://linkedin.com/in/danieljdserrano" target="_blank" rel="noopener noreferrer">linkedin</a>
+                    
+                    <a href="https://news.ycombinator.com/user?id=dnlserrano" target="_blank" rel="noopener noreferrer">hackernews</a>
+                    
+                    <a href="https://huggingface.co/dnlserrano" target="_blank" rel="noopener noreferrer">huggingface</a>
+                    
+                    <a href="/feed.xml">rss</a>
+                    
+                </nav>
+            </div>
+            <div class="footer-meta">
+                <span>&copy; 2027 Daniel Serrano</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/llms.txt">llms.txt</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/sitemap.xml">sitemap</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>built static, no build pipeline</span>
+            </div>
+        </footer>
+    </div>
+    <script src="/js/theme.js" defer></script>
+    
+</body>
+</html>

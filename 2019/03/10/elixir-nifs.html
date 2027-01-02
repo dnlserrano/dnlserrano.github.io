@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0b0e14" id="meta-theme-color">
+    <title>Playing with FFmpeg C code in Elixir - dnlserrano</title>
+    <meta name="description" content="using NIFs to segfault the BEAM">
+    
+    <link rel="canonical" href="https://dnlserrano.dev/2019/03/10/elixir-nifs.html">
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    <link rel="alternate" type="application/rss+xml" title="dnlserrano essays" href="/feed.xml">
+    <link rel="alternate" type="text/plain" title="LLM-friendly index" href="/llms.txt">
+
+    <meta property="og:site_name" content="dnlserrano">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Playing with FFmpeg C code in Elixir">
+    <meta property="og:description" content="using NIFs to segfault the BEAM">
+    <meta property="og:url" content="https://dnlserrano.dev/2019/03/10/elixir-nifs.html">
+    <meta property="og:image" content="https://dnlserrano.dev/img/covers/post-elixir-nifs.webp">
+    <meta property="article:published_time" content="2019-03-10">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:creator" content="@dnlserrano">
+    <meta name="twitter:title" content="Playing with FFmpeg C code in Elixir">
+    <meta name="twitter:description" content="using NIFs to segfault the BEAM">
+    <meta name="twitter:image" content="https://dnlserrano.dev/img/covers/post-elixir-nifs.webp">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&amp;family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/syntax.css">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("theme") === "light") {
+                    document.documentElement.setAttribute("data-theme", "light");
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Playing with FFmpeg C code in Elixir","description":"using NIFs to segfault the BEAM","datePublished":"2019-03-10T16:00:00","dateModified":"2019-03-10T16:00:00","url":"https://dnlserrano.dev/2019/03/10/elixir-nifs.html","mainEntityOfPage":"https://dnlserrano.dev/2019/03/10/elixir-nifs.html","author":{"@type":"Person","name":"Daniel Serrano","url":"https://dnlserrano.dev"},"publisher":{"@type":"Person","name":"Daniel Serrano","url":"https://dnlserrano.dev"},"wordCount":1851,"image":"https://dnlserrano.dev/img/covers/post-elixir-nifs.webp"}</script>
+    <script>
+      if (document.location.hostname.search("dnlserrano") !== -1) {
+        (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+        (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+        m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+        })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+        ga('create', 'UA-51737462-1', 'auto');
+        ga('send', 'pageview');
+      }
+    </script>
+</head>
+<body class="is-post">
+    <a class="skip-link mono" href="#main">skip to content</a>
+    <div class="tui-shell">
+        <header class="tui-topbar">
+            <div class="topbar-main">
+                <a class="brand mono" href="/" aria-label="dnlserrano home">
+                    <span class="brand-prompt">~/</span>dnlserrano<span class="brand-cursor" aria-hidden="true">▌</span>
+                </a>
+                <nav class="tui-nav mono" aria-label="Main navigation">
+                    <a href="/" class="active" aria-current="page">essays</a>
+                    <a href="/about.html">about</a>
+                    <a href="/talks.html">talks</a>
+                    <a href="/feed.xml">rss</a>
+                </nav>
+                <button class="theme-toggle mono" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
+                    <span class="theme-icon" aria-hidden="true">◐</span>
+                    <span id="theme-label">light</span>
+                </button>
+            </div>
+        </header>
+
+        <main id="main" class="tui-main">
+
+<article class="essay">
+    <header class="essay-header">
+        <nav class="breadcrumb mono" aria-label="Breadcrumb">
+            <a href="/">~/essays</a><span aria-hidden="true">/</span><span>2019/03/10/elixir-nifs.html</span>
+        </nav>
+        <h1 class="essay-title">Playing with FFmpeg C code in Elixir</h1>
+        <p class="essay-subtitle">using NIFs to segfault the BEAM</p>
+        <div class="essay-meta mono">
+            <time datetime="2019-03-10">March 10, 2019</time>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>Daniel Serrano</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>9 min read</span>
+        </div>
+    </header>
+
+    
+    <figure class="essay-cover">
+        <img src="/img/covers/post-elixir-nifs.webp" alt="Cover image for Playing with FFmpeg C code in Elixir" width="1600" height="900" fetchpriority="high" decoding="async">
+        <figcaption class="mono">photo by <a href="https://www.flickr.com/photos/photo-tractatus/" target="_blank" rel="noopener noreferrer">Photo Tractatus</a></figcaption>
+    </figure>
+    
+
+    <div class="prose">
+        <h1>Foreign Function Interface</h1>
+<p><a href="https://en.wikipedia.org/wiki/Foreign_function_interface">Foreign function interface</a> is a well-known mechanism whereby a program written in language X interoperates with another program written in language Y.</p>
+<p>This approach is useful in cases where, developing with language X, you realise you now have a very hard and complex problem that has been solved by a library written in that other language Y. One of such examples is dealing with video. <a href="http://ffmpeg.org/">FFmpeg</a> is arguably the most common library for dealing with streams of video, and it is written in C. You can analyse metadata, manipulate the video by slicing it, extracting only the audio from it, you name it.</p>
+<p>When I started looking into ways I could speed up an Elixir app that uses FFmpeg under the hood, I looked into NIFs as a way to avoid shelling out, and thus prevent <a href="https://julialang.org/blog/2012/03/shelling-out-sucks">all the different problems</a> that come with it from happening, but particularly the <em>time spent</em> on it. With that said, NIFs aren't a silver bullet either (far from it), but we'll go into that later on.</p>
+<p>To interact with C code from Elixir using NIFs (Native Implemented Functions), you'll want to use <a href="http://erlang.org/doc/man/erl_nif.html"><code>erl_nif</code></a>, the C library developed by the Erlang team to marshall/unmarshall Erlang terms back and forth into/from C-land.</p>
+<h1>Hello World</h1>
+<p>The &quot;Hello World&quot; example goes something like this. On the C side:</p>
+<pre class="highlight"><code class="language-c"><span class="cm">/* helloworld.c */</span>
+
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;erl_nif.h&gt;</span>
+
+<span class="cm">/* function that returns ERL_NIF_TERM, i.e., an Erlang term in C-land */</span>
+<span class="k">static</span><span class="w"> </span><span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="nf">hello</span><span class="p">(</span><span class="n">ErlNifEnv</span><span class="o">*</span><span class="w"> </span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">argv</span><span class="p">[])</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">enif_make_string</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Hello world, from C!&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ERL_NIF_LATIN1</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="cm">/* declare functions to export (and corresponding arity) */</span>
+<span class="k">static</span><span class="w"> </span><span class="n">ErlNifFunc</span><span class="w"> </span><span class="n">nif_funcs</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="p">{</span><span class="s">&quot;hello&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">hello</span><span class="p">}</span>
+<span class="p">};</span>
+
+<span class="cm">/* actually export the functions previously declared */</span>
+<span class="n">ERL_NIF_INIT</span><span class="p">(</span><span class="n">Elixir</span><span class="p">.</span><span class="n">HelloWorld</span><span class="p">,</span><span class="w"> </span><span class="n">nif_funcs</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
+</code></pre>
+<p>Compile it to <code>helloworld.so</code> with:</p>
+<pre class="highlight"><code class="language-sh">cc<span class="w"> </span>-fPIC<span class="w"> </span>-I<span class="nv">$ERL_ROOT</span>/include<span class="w"> </span>-dynamiclib<span class="w"> </span>-undefined<span class="w"> </span>dynamic_lookup<span class="w"> </span>-o<span class="w"> </span>helloworld.so<span class="w"> </span>helloworld.c
+</code></pre>
+<p><em>Note: <code>$ERL_ROOT</code> is used here to tell your C compiler where Erlang is installed in your machine. I've used <code>homebrew</code> to install Erlang, so it is under <code>/usr/local/lib/erlang/erts-10.2.3/</code>.</em></p>
+<p>On the Elixir side:</p>
+<pre class="highlight"><code class="language-elixir"><span class="c1"># helloworld.ex</span>
+
+<span class="kd">defmodule</span><span class="w"> </span><span class="nc">HelloWorld</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="c1"># when module is loaded, load NIFs</span>
+<span class="w">  </span><span class="na">@on_load</span><span class="w"> </span><span class="ss">:load_nifs</span>
+
+<span class="w">  </span><span class="c1"># call Erlang function to load NIF with specific name</span>
+<span class="w">  </span><span class="c1"># in our case ./helloworld, previously compiled</span>
+<span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">load_nifs</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="ss">:erlang</span><span class="o">.</span><span class="n">load_nif</span><span class="p">(</span><span class="s1">&#39;./helloworld&#39;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">  </span><span class="k">end</span>
+
+<span class="w">  </span><span class="c1"># leave a default implementation in case NIF is not available</span>
+<span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">hello</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="k">raise</span><span class="w"> </span><span class="s2">&quot;NIF hello/0 not implemented&quot;</span>
+<span class="w">  </span><span class="k">end</span>
+<span class="k">end</span>
+</code></pre>
+<p>Then run it with:</p>
+<pre class="highlight"><code class="language-elixir"><span class="err">$</span><span class="o">&gt;</span><span class="w"> </span><span class="n">iex</span>
+<span class="n">iex</span><span class="o">&gt;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="s2">&quot;helloworld.ex&quot;</span>
+<span class="p">[</span><span class="nc">HelloWorld</span><span class="p">]</span>
+<span class="n">iex</span><span class="o">&gt;</span><span class="w"> </span><span class="nc">HelloWorld</span><span class="o">.</span><span class="n">hello</span><span class="p">()</span>
+<span class="s1">&#39;Hello world, from C!&#39;</span>
+</code></pre>
+<p>And there you have it, a &quot;Hello World&quot; from the other side. The force is strong among us.</p>
+<h1>FFmpeg</h1>
+<p>Now, for FFmpeg, it gets a bit trickier. We will need to know what to look for. For this toy example we will want to get info that is available when we run <code>ffprobe</code>, which ships with <code>ffmpeg</code> and allows to get some metadata info on a given video file.</p>
+<pre class="highlight"><code class="language-sh">$&gt;<span class="w"> </span>ffprobe<span class="w"> </span>sample.mp4
+ffprobe<span class="w"> </span>version<span class="w"> </span><span class="m">4</span>.1<span class="w"> </span>Copyright<span class="w"> </span><span class="o">(</span>c<span class="o">)</span><span class="w"> </span><span class="m">2007</span>-2018<span class="w"> </span>the<span class="w"> </span>FFmpeg<span class="w"> </span>developers
+<span class="w">  </span>built<span class="w"> </span>with<span class="w"> </span>Apple<span class="w"> </span>LLVM<span class="w"> </span>version<span class="w"> </span><span class="m">8</span>.0.0<span class="w"> </span><span class="o">(</span>clang-800.0.42.1<span class="o">)</span>
+<span class="w">  </span>configuration:<span class="w"> </span>--prefix<span class="o">=</span>/usr/local/Cellar/ffmpeg/4.1_6<span class="w"> </span>--enable-shared<span class="w"> </span>--enable-pthreads<span class="w"> </span>--enable-version3<span class="w"> </span>--enable-hardcoded-tables<span class="w"> </span>--enable-avresample<span class="w"> </span>--cc<span class="o">=</span>clang<span class="w"> </span>--host-cflags<span class="o">=</span>-I/System/Library/Frameworks/JavaVM.framework/Versions/Current/Headers/<span class="w"> </span>--host-ldflags<span class="o">=</span><span class="w"> </span>--enable-ffplay<span class="w"> </span>--enable-gnutls<span class="w"> </span>--enable-gpl<span class="w"> </span>--enable-libaom<span class="w"> </span>--enable-libbluray<span class="w"> </span>--enable-libmp3lame<span class="w"> </span>--enable-libopus<span class="w"> </span>--enable-librubberband<span class="w"> </span>--enable-libsnappy<span class="w"> </span>--enable-libtesseract<span class="w"> </span>--enable-libtheora<span class="w"> </span>--enable-libvorbis<span class="w"> </span>--enable-libvpx<span class="w"> </span>--enable-libx264<span class="w"> </span>--enable-libx265<span class="w"> </span>--enable-libxvid<span class="w"> </span>--enable-lzma<span class="w"> </span>--enable-libfontconfig<span class="w"> </span>--enable-libfreetype<span class="w"> </span>--enable-frei0r<span class="w"> </span>--enable-libass<span class="w"> </span>--enable-libopencore-amrnb<span class="w"> </span>--enable-libopencore-amrwb<span class="w"> </span>--enable-libopenjpeg<span class="w"> </span>--enable-librtmp<span class="w"> </span>--enable-libspeex<span class="w"> </span>--enable-videotoolbox<span class="w"> </span>--disable-libjack<span class="w"> </span>--disable-indev<span class="o">=</span>jack<span class="w"> </span>--enable-libaom<span class="w"> </span>--enable-libsoxr
+<span class="w">  </span>libavutil<span class="w">      </span><span class="m">56</span>.<span class="w"> </span><span class="m">22</span>.100<span class="w"> </span>/<span class="w"> </span><span class="m">56</span>.<span class="w"> </span><span class="m">22</span>.100
+<span class="w">  </span>libavcodec<span class="w">     </span><span class="m">58</span>.<span class="w"> </span><span class="m">35</span>.100<span class="w"> </span>/<span class="w"> </span><span class="m">58</span>.<span class="w"> </span><span class="m">35</span>.100
+<span class="w">  </span>libavformat<span class="w">    </span><span class="m">58</span>.<span class="w"> </span><span class="m">20</span>.100<span class="w"> </span>/<span class="w"> </span><span class="m">58</span>.<span class="w"> </span><span class="m">20</span>.100
+<span class="w">  </span>libavdevice<span class="w">    </span><span class="m">58</span>.<span class="w">  </span><span class="m">5</span>.100<span class="w"> </span>/<span class="w"> </span><span class="m">58</span>.<span class="w">  </span><span class="m">5</span>.100
+<span class="w">  </span>libavfilter<span class="w">     </span><span class="m">7</span>.<span class="w"> </span><span class="m">40</span>.101<span class="w"> </span>/<span class="w">  </span><span class="m">7</span>.<span class="w"> </span><span class="m">40</span>.101
+<span class="w">  </span>libavresample<span class="w">   </span><span class="m">4</span>.<span class="w">  </span><span class="m">0</span>.<span class="w">  </span><span class="m">0</span><span class="w"> </span>/<span class="w">  </span><span class="m">4</span>.<span class="w">  </span><span class="m">0</span>.<span class="w">  </span><span class="m">0</span>
+<span class="w">  </span>libswscale<span class="w">      </span><span class="m">5</span>.<span class="w">  </span><span class="m">3</span>.100<span class="w"> </span>/<span class="w">  </span><span class="m">5</span>.<span class="w">  </span><span class="m">3</span>.100
+<span class="w">  </span>libswresample<span class="w">   </span><span class="m">3</span>.<span class="w">  </span><span class="m">3</span>.100<span class="w"> </span>/<span class="w">  </span><span class="m">3</span>.<span class="w">  </span><span class="m">3</span>.100
+<span class="w">  </span>libpostproc<span class="w">    </span><span class="m">55</span>.<span class="w">  </span><span class="m">3</span>.100<span class="w"> </span>/<span class="w"> </span><span class="m">55</span>.<span class="w">  </span><span class="m">3</span>.100
+Input<span class="w"> </span><span class="c1">#0, mov,mp4,m4a,3gp,3g2,mj2, from &#39;sample.mp4&#39;:</span>
+<span class="w">  </span>Metadata:
+<span class="w">    </span>major_brand<span class="w">     </span>:<span class="w"> </span>mp42
+<span class="w">    </span>minor_version<span class="w">   </span>:<span class="w"> </span><span class="m">0</span>
+<span class="w">    </span>compatible_brands:<span class="w"> </span>mp42isomavc1
+<span class="w">    </span>creation_time<span class="w">   </span>:<span class="w"> </span><span class="m">2012</span>-03-13T08:58:06.000000Z
+<span class="w">    </span>encoder<span class="w">         </span>:<span class="w"> </span>HandBrake<span class="w"> </span><span class="m">0</span>.9.6<span class="w"> </span><span class="m">2012022800</span>
+<span class="w">  </span>Duration:<span class="w"> </span><span class="m">00</span>:00:10.03,<span class="w"> </span>start:<span class="w"> </span><span class="m">0</span>.000000,<span class="w"> </span>bitrate:<span class="w"> </span><span class="m">629</span><span class="w"> </span>kb/s
+<span class="w">    </span>Chapter<span class="w"> </span><span class="c1">#0:0: start 0.000000, end 10.000000</span>
+<span class="w">    </span>Metadata:
+<span class="w">      </span>title<span class="w">           </span>:<span class="w"> </span>Chapter<span class="w"> </span><span class="m">1</span>
+<span class="w">    </span>Stream<span class="w"> </span><span class="c1">#0:0(und): Video: h264 (Main) (avc1 / 0x31637661), yuv420p(tv, smpte170m/smpte170m/bt709), 320x176, 300 kb/s, 25 fps, 25 tbr, 90k tbn, 180k tbc (default)</span>
+<span class="w">    </span>Metadata:
+<span class="w">      </span>creation_time<span class="w">   </span>:<span class="w"> </span><span class="m">2012</span>-03-13T08:58:06.000000Z
+<span class="w">      </span>encoder<span class="w">         </span>:<span class="w"> </span>JVT/AVC<span class="w"> </span>Coding
+<span class="w">    </span>Stream<span class="w"> </span><span class="c1">#0:1(und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 160 kb/s (default)</span>
+<span class="w">    </span>Metadata:
+<span class="w">      </span>creation_time<span class="w">   </span>:<span class="w"> </span><span class="m">2012</span>-03-13T08:58:06.000000Z
+<span class="w">    </span>Stream<span class="w"> </span><span class="c1">#0:2(und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 160 kb/s</span>
+<span class="w">    </span>Metadata:
+<span class="w">      </span>creation_time<span class="w">   </span>:<span class="w"> </span><span class="m">2012</span>-03-13T08:58:06.000000Z
+<span class="w">    </span>Stream<span class="w"> </span><span class="c1">#0:3(und): Data: bin_data (text / 0x74786574), 0 kb/s</span>
+<span class="w">    </span>Metadata:
+<span class="w">      </span>creation_time<span class="w">   </span>:<span class="w"> </span><span class="m">2012</span>-03-13T08:58:06.000000Z
+</code></pre>
+<p><em>Note: The sample video and accompanying code can be found <a href="https://github.com/dnlserrano/ffbindings/">here</a>.</em></p>
+<p>At the bottom there, you can see that we have 4 streams (<code>#0:0</code> through <code>#0:3</code>). We're going to try and get that same information by calling the C code directly, instead of shelling out to call <code>ffprobe</code> itself.</p>
+<p>So let's start with our Elixir code and get that out of the way. The hardest part is going to happen next, with the C code!</p>
+<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">FFbindings</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="na">@on_load</span><span class="w"> </span><span class="ss">:load_nifs</span>
+
+<span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">load_nifs</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="ss">:erlang</span><span class="o">.</span><span class="n">load_nif</span><span class="p">(</span><span class="s1">&#39;./ffbindings&#39;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">  </span><span class="k">end</span>
+
+<span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">file_info</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="w"> </span><span class="ow">when</span><span class="w"> </span><span class="n">is_binary</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="n">path</span>
+<span class="w">    </span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">String</span><span class="o">.</span><span class="n">to_charlist</span><span class="p">()</span>
+<span class="w">    </span><span class="o">|&gt;</span><span class="w"> </span><span class="n">get_file_info</span><span class="p">()</span>
+<span class="w">  </span><span class="k">end</span>
+
+<span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">file_info</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="w"> </span><span class="ow">when</span><span class="w"> </span><span class="n">is_list</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="n">path</span>
+<span class="w">    </span><span class="o">|&gt;</span><span class="w"> </span><span class="n">get_file_info</span><span class="p">()</span>
+<span class="w">  </span><span class="k">end</span>
+
+<span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">file_info</span><span class="p">(</span><span class="n">path</span><span class="p">),</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="k">raise</span><span class="w"> </span><span class="s2">&quot;invalid type for path: </span><span class="si">#{</span><span class="n">inspect</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+
+<span class="w">  </span><span class="kd">defp</span><span class="w"> </span><span class="n">get_file_info</span><span class="p">(</span><span class="n">_path</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="k">raise</span><span class="w"> </span><span class="s2">&quot;NIF get_file_info/1 not implemented&quot;</span>
+<span class="w">  </span><span class="k">end</span>
+<span class="k">end</span>
+</code></pre>
+<p>So nothing special here. We get the file <code>path</code> as either a <em>binary</em> or a <em>charlist</em> and convert it to always deal with <em>charlists</em>. We pass that on to our NIF in C-land which will get us the metadata for the video. The interface for the NIF becomes pretty obvious by now. We will want it to receive a <em>charlist</em> and return a <em>map</em> with the video metadata.</p>
+<p>The NIF signature on the C side is always the same:</p>
+<ul>
+<li><a href="http://erlang.org/doc/man/erl_nif.html#ErlNifEnv"><code>ErlNifEnv *env</code></a>, which represents the environment where we're hosting our Erlang terms</li>
+<li><code>int argc</code>, indicating how many arguments were passed to our NIF from the Elixir side</li>
+<li><code>const ERL_NIF_TERM argv[]</code>, containing each of the arguments passed to our NIF from the Elixir side</li>
+</ul>
+<p>You can see it in action here:</p>
+<pre class="highlight"><code class="language-c"><span class="cp">#define MAXBUFLEN 1024</span>
+
+<span class="k">static</span><span class="w"> </span><span class="n">ERL_NIF_TERM</span>
+<span class="nf">ffmpeg_get_file_info</span><span class="p">(</span><span class="n">ErlNifEnv</span><span class="w"> </span><span class="o">*</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">argv</span><span class="p">[])</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="p">...</span>
+
+<span class="w">  </span><span class="kt">char</span><span class="w"> </span><span class="n">path</span><span class="p">[</span><span class="n">MAXBUFLEN</span><span class="p">];</span>
+<span class="w">  </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">memset</span><span class="p">(</span><span class="o">&amp;</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="sc">&#39;\0&#39;</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">path</span><span class="p">));</span>
+<span class="w">  </span><span class="n">enif_get_string</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">argv</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">path</span><span class="p">),</span><span class="w"> </span><span class="n">ERL_NIF_LATIN1</span><span class="p">);</span>
+
+<span class="w">  </span><span class="p">...</span>
+<span class="p">}</span>
+</code></pre>
+<p>First thing we have to do is extract the file path. For that, we reserve 1024 bytes to be able to store an arbitrarily long path, and hopefully that should be enough. We then set each of its characters to be <code>'\0'</code>, the special string terminator in C (so the string is correct when we copy <code>argv[0]</code> over it). All that's left is actually translating <code>argv[0]</code> (of type <code>ERL_NIF_TERM</code>) into a <em>&quot;C string&quot;</em>.</p>
+<p>The way we translate an Erlang <code>ERL_NIF_TERM</code> representing an Erlang <em>charlist</em> to a <code>char*</code> is using the <code>erl_nif.h</code> function <a href="http://erlang.org/doc/man/erl_nif.html#enif_get_string"><code>enif_get_string()</code></a>:</p>
+<ul>
+<li>pass it the <code>env</code> (same as before)</li>
+<li>the <code>ERL_NIF_TERM</code> representing an Erlang charlist, <code>argv[0]</code></li>
+<li>the destination <code>char*</code> variable, <code>path</code></li>
+<li>the size of the destination <code>char*</code> variable, <code>sizeof(path)</code></li>
+<li>the character encoding to be used (only <code>ERL_NIF_LATIN1</code> is available for now in Erlang)</li>
+</ul>
+<p><em>Note: Follow the entire code <a href="https://github.com/dnlserrano/ffbindings/blob/master/ffbindings.c">here</a>.</em></p>
+<p>Next, we'll want to, after some sanity checks, build the <em>map</em> where we'll store the video metadata. I'll skip the validations for the sake of brevity and move right on to extracting the video format:</p>
+<pre class="highlight"><code class="language-c"><span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">fileinfo</span><span class="p">;</span>
+<span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">key</span><span class="p">;</span>
+<span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">val</span><span class="p">;</span>
+
+<span class="n">fileinfo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">enif_make_new_map</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+
+<span class="cm">/* format */</span>
+<span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">enif_make_string</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;format&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ERL_NIF_LATIN1</span><span class="p">);</span>
+<span class="n">val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">enif_make_string</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">av_context</span><span class="o">-&gt;</span><span class="n">iformat</span><span class="o">-&gt;</span><span class="n">long_name</span><span class="p">,</span><span class="w"> </span><span class="n">ERL_NIF_LATIN1</span><span class="p">);</span>
+<span class="n">enif_make_map_put</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">fileinfo</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">val</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">fileinfo</span><span class="p">);</span>
+</code></pre>
+<p>To unmarshall the file path <em>charlist</em> from Erlang into C, we've previously used <code>enif_get_string()</code>. In order to marshall it, i.e., transform a C <code>char*</code> into an Erlang <em>charlist</em>, we'll want to use <code>enif_make_string()</code> instead. It just turns out that <code>erl_nif.h</code> follows this convention for pretty much any data type. Use <code>enif_get_...()</code> to convert from Erlang terms to C data types, and <code>enif_make_...()</code> to convert back from C to Erlang.</p>
+<p>So, back to the code. We're creating a new Erlang <em>map</em> in C-land, and for that we need to use <code>enif_make_new_map()</code>, which yields an <code>ERL_NIF_TERM</code> (representing a <em>map</em>). Then, we use two other <code>ERL_NIF_TERM</code>s to represent two <em>charlists</em> which we'll use as the first key and value of our <em>map</em> of video metadata:</p>
+<ul>
+<li>the key is the Erlang <em>charlist</em> <code>'format'</code>, created with <code>enif_make_string()</code></li>
+<li>the value is given by using <code>libavformat</code> (part of FFmpeg) to fetch the format name (present in <code>av_context-&gt;iformat-&gt;long_name</code> <a href="https://github.com/FFmpeg/FFmpeg/blob/release/4.1/libavformat/avformat.h#L1344-L1349">[1]</a> <a href="https://github.com/FFmpeg/FFmpeg/blob/release/4.1/libavformat/avformat.h#L640-L645">[2]</a>)</li>
+</ul>
+<p>At this point we would see the following if we were to return <code>fileinfo</code> back to Erlang and end this here:</p>
+<pre class="highlight"><code class="language-elixir"><span class="n">iex</span><span class="o">&gt;</span><span class="w"> </span><span class="nc">FFbindings</span><span class="o">.</span><span class="n">file_info</span><span class="p">(</span><span class="s2">&quot;bunny.mp4&quot;</span><span class="p">)</span>
+<span class="p">%{</span>
+<span class="w">  </span><span class="s1">&#39;format&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">&#39;QuickTime / MOV&#39;</span>
+<span class="p">}</span>
+</code></pre>
+<p>But we're not done yet. 😈</p>
+<p>We'd still like to, similar to what we saw before, get specific information for each one of the existing <em>streams</em> in the video. For that, we can iterate <code>av_context-&gt;streams</code> and fetch the needed info from each of those streams.</p>
+<pre class="highlight"><code class="language-c"><span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">streams</span><span class="p">[</span><span class="n">av_context</span><span class="o">-&gt;</span><span class="n">nb_streams</span><span class="p">];</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="k">for</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">av_context</span><span class="o">-&gt;</span><span class="n">nb_streams</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">av_stream</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">av_context</span><span class="o">-&gt;</span><span class="n">streams</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">  </span><span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">stream</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">enif_make_new_map</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+
+<span class="w">  </span><span class="cm">/* type */</span>
+<span class="w">  </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">enif_make_string</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;type&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ERL_NIF_LATIN1</span><span class="p">);</span>
+<span class="w">  </span><span class="n">val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">enif_make_string</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">av_get_media_type_string</span><span class="p">(</span><span class="n">av_stream</span><span class="o">-&gt;</span><span class="n">codecpar</span><span class="o">-&gt;</span><span class="n">codec_type</span><span class="p">),</span><span class="w"> </span><span class="n">ERL_NIF_LATIN1</span><span class="p">);</span>
+<span class="w">  </span><span class="n">enif_make_map_put</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">stream</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">val</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">stream</span><span class="p">);</span>
+
+<span class="w">  </span><span class="p">...</span>
+<span class="p">}</span>
+</code></pre>
+<p>You can see it's pretty much the same thing as before, aside from the fact that we now need to use a somewhat esoteric function from FFmpeg to get the type correctly, but that's a minor detail. Building the Erlang terms (i.e., <em>charlists</em>) from C <code>char*</code>s is the same. Storing the key-value pair in the new <code>stream</code> <em>map</em> (one for each stream) is also analogous.</p>
+<pre class="highlight"><code class="language-c"><span class="n">ERL_NIF_TERM</span><span class="w"> </span><span class="n">streams</span><span class="p">[</span><span class="n">av_context</span><span class="o">-&gt;</span><span class="n">nb_streams</span><span class="p">];</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="k">for</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">av_context</span><span class="o">-&gt;</span><span class="n">nb_streams</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="p">...</span>
+
+<span class="w">  </span><span class="n">streams</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stream</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">enif_make_string</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;streams&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ERL_NIF_LATIN1</span><span class="p">);</span>
+<span class="n">val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">enif_make_list_from_array</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">streams</span><span class="p">,</span><span class="w"> </span><span class="n">av_context</span><span class="o">-&gt;</span><span class="n">nb_streams</span><span class="p">);</span>
+<span class="n">enif_make_map_put</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">fileinfo</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">val</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">fileinfo</span><span class="p">);</span>
+</code></pre>
+<p>In the end, we create an Erlang <em>list</em> of streams and add it to the <code>fileinfo</code> metadata <em>map</em> for the video.</p>
+<p>In <a href="https://github.com/dnlserrano/ffbindings/blob/master/ffbindings.c">the full code snippet</a> you can also check how you could extract the duration of each stream (with some very questionable C floating point to integer arithmetic), and present that to the user as well.</p>
+<p>Gluing it all together, you get something like this:</p>
+<pre class="highlight"><code class="language-elixir"><span class="n">iex</span><span class="o">&gt;</span><span class="w"> </span><span class="nc">FFbindings</span><span class="o">.</span><span class="n">file_info</span><span class="p">(</span><span class="s2">&quot;sample.mp4&quot;</span><span class="p">)</span>
+<span class="p">%{</span>
+<span class="w">  </span><span class="s1">&#39;format&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">&#39;QuickTime / MOV&#39;</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">&#39;streams&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">%{</span><span class="s1">&#39;duration&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;type&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">&#39;video&#39;</span><span class="p">},</span>
+<span class="w">    </span><span class="p">%{</span><span class="s1">&#39;duration&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;type&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">&#39;audio&#39;</span><span class="p">},</span>
+<span class="w">    </span><span class="p">%{</span><span class="s1">&#39;duration&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;type&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">&#39;audio&#39;</span><span class="p">},</span>
+<span class="w">    </span><span class="p">%{</span><span class="s1">&#39;duration&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;type&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">&#39;data&#39;</span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre>
+<p>This is cool and all, but as I've hinted at previously in this post NIFs are not a silver bullet. There are two major issues with them.</p>
+<h1>Slowing down the BEAM</h1>
+<p>Long-running NIFs may starve Elixir/Erlang-defined code.</p>
+<p>It's important to understand the concept of reductions and how the Erlang VM uses them to make everything work in a highly concurrent manner. The BEAM is a preemptive virtual-machine that yields processing after a process has consumed more than a certain number of reductions (i.e., units of work) since the last time it was selected for execution. When you call native code though you're outside the BEAM and so this concept of reductions disappears. With that, <strong>time</strong> becomes the best measurement. Or does it?</p>
+<p>The Erlang team suggests a well-behaving native function is to return to its caller within 1 millisecond. Now, this can be hard to achieve, especially when you don't fully control the native library you're calling, which would be our case with FFmpeg. If we were to be in control, you could use yielding NIFs or threaded NIFs, which use clever ways to chunk the work or let the Erlang side know of the state of the native processing (<code>enif_consume_timeslice</code> to bump reductions from the C side). When you don't have that control though, and the native function runs for a long time, you can use the concept of a &quot;dirty NIF&quot; (either CPU or I/O bound). You specifically tell the Erlang VM it will have to look out for that NIF.</p>
+<p>Then, if you have dirty schedulers support, the BEAM will create two extra types of schedulers besides the ordinary scheduler threads: a dirty scheduler for CPU-bound jobs and another one for I/O bound jobs, one of which will be used by your dirty NIF. In this way ordinary scheduler threads are not harassed by misbehaving native code.</p>
+<p><em>Note: The Erlang runtime without SMP support does not support dirty schedulers even when the dirty scheduler support is explicitly enabled.</em></p>
+<h1>Segfaulting the BEAM</h1>
+<p>Crashing the BEAM is easier than you'd think.</p>
+<p>In the Erlang docs you can read that a NIF <em>&quot;is executed as a direct extension of the native code of the VM&quot;</em>. What this means is that even though the BEAM can't reason about native code, it is intimately connected with it (given <em>&quot;it is dynamically linked into the emulator process&quot;</em>). Hence, if you have a problem in your native code, you might crash the entire VM, losing all of your long-running processes and state with it. This is definitely a deal breaker when it comes to delivering not only performant, but also <strong>reliable</strong> software. You don't want some C memory safety issue grinding your entire Erlang VM to a halt.</p>
+<p>If you're feeling brave, you might want to try out <a href="https://github.com/rusterlium/rustler"><code>rustler</code></a>, which implements a <em>&quot;safe Rust bridge for creating Erlang NIF functions&quot;</em>. It looks good and <a href="https://twitter.com/lucianparvu/status/1100047500424167425">apparently Discord is even using it in Production</a>! With all its memory safety guarantees and data race free threading, Rust seems like the perfect fit for writing safe NIFs.</p>
+<p>You can alternatively look for other ways of interacting with code outside the BEAM. In this post I've covered NIFs, but there are also Ports, port drivers, JInterface and C nodes.</p>
+<h1>Conclusion</h1>
+<p>NIFs are not a silver bullet. Use them carefully. Or don't use them at all? From what I could read online, the talks I've watched and people I've talked to, it seems to me that <a href="https://hexdocs.pm/elixir/Port.html">Ports</a> is what you want when you're working with something outside of the BEAM.</p>
+<h4>Acknowledgments</h4>
+<p>Some useful links that helped me write this blog post follow:</p>
+<ul>
+<li><a href="https://andrealeopardi.com/posts/using-c-from-elixir-with-nifs">Using C from Elixir with NIFs</a></li>
+<li><a href="https://www.theerlangelist.com/article/outside_elixir">Outside Elixir</a></li>
+<li><a href="https://www.youtube.com/watch?v=b-xwM4i62q4">ElixirConf 2015 - Interoperability in Elixir: Dealing With the World Outside of the Beam</a></li>
+<li><a href="http://erlang.org/doc/man/erl_nif.html"><code>erl_nif</code></a></li>
+<li><a href="https://stackoverflow.com/questions/31751766/reductions-in-the-erlang-beam-machine">Reductions in the Erlang BEAM machine</a></li>
+<li><a href="https://www.youtube.com/watch?v=tBAM_N9qPno&amp;t=33m55s">Lukas Larsson - Understanding the Erlang Scheduler</a></li>
+<li><a href="https://news.ycombinator.com/item?id=14605726">Erlang/OTP 20.0 - Hacker News comments</a></li>
+<li><a href="http://www.erlang-factory.com/upload/presentations/377/RickardGreen-NativeInterface.pdf">Future Extensions to the Native Interface</a></li>
+<li><a href="https://medium.com/@jlouis666/erlang-dirty-scheduler-overhead-6e1219dcc7">Erlang Dirty Scheduler Overhead</a></li>
+<li><a href="https://rhye.org/post/native-scheduling-erlang/">Respecting the scheduler in Erlang NIFs</a></li>
+<li><a href="http://hansihe.com/2017/02/05/rustler-safe-erlang-elixir-nifs-in-rust.html">Rustler - Safe Elixir and Erlang NIFs in Rust</a></li>
+<li><a href="https://potatosalad.io/2017/08/05/latency-of-native-functions-for-erlang-and-elixir">Latency of Native Functions for Erlang and Elixir</a></li>
+<li><a href="https://stackoverflow.com/questions/5311515/gcc-fpic-option">GCC -fPIC option</a></li>
+<li><a href="https://gcc.gnu.org/onlinedocs/gcc/Darwin-Options.html">GCC Darwin Options</a></li>
+<li><a href="https://github.com/lmars/ffmpeg-ruby"><code>ffmpeg-ruby</code></a></li>
+<li><a href="https://github.com/schacon/geef"><code>geef</code></a></li>
+<li><a href="https://github.com/devinus/markdown"><code>markdown</code></a></li>
+</ul>
+
+    </div>
+
+    <nav class="post-nav" aria-label="Essay navigation">
+        
+        <a class="post-nav-link older" href="/2018/04/03/bit-by-bit.html">
+            <span class="mono nav-kicker">← older</span>
+            <span class="nav-title">Bit by bit</span>
+        </a>
+        
+        
+        <a class="post-nav-link newer" href="/2019/05/26/exunit-deep-dive.html">
+            <span class="mono nav-kicker">newer →</span>
+            <span class="nav-title">ExUnit Deep Dive</span>
+        </a>
+        
+    </nav>
+</article>
+
+        </main>
+
+        <footer class="tui-footer mono">
+            <div class="footer-bar">
+                <span class="footer-path">~/dnlserrano</span>
+                <nav class="footer-links" aria-label="Elsewhere">
+                    
+                    <a href="https://github.com/dnlserrano" target="_blank" rel="noopener noreferrer">github</a>
+                    
+                    <a href="https://twitter.com/dnlserrano" target="_blank" rel="noopener noreferrer">twitter</a>
+                    
+                    <a href="https://linkedin.com/in/danieljdserrano" target="_blank" rel="noopener noreferrer">linkedin</a>
+                    
+                    <a href="https://news.ycombinator.com/user?id=dnlserrano" target="_blank" rel="noopener noreferrer">hackernews</a>
+                    
+                    <a href="https://huggingface.co/dnlserrano" target="_blank" rel="noopener noreferrer">huggingface</a>
+                    
+                    <a href="/feed.xml">rss</a>
+                    
+                </nav>
+            </div>
+            <div class="footer-meta">
+                <span>&copy; 2027 Daniel Serrano</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/llms.txt">llms.txt</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/sitemap.xml">sitemap</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>built static, no build pipeline</span>
+            </div>
+        </footer>
+    </div>
+    <script src="/js/theme.js" defer></script>
+    
+</body>
+</html>

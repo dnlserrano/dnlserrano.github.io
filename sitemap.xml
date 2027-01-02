@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <url>
+    <loc>https://dnlserrano.dev/</loc>
+    <lastmod>2024-12-31</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/about.html</loc>
+    <lastmod>2024-12-31</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/talks.html</loc>
+    <lastmod>2024-12-31</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2024/12/31/monk-scale.html</loc>
+    <lastmod>2024-12-31</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2024/10/20/when-machines-could-see-you.html</loc>
+    <lastmod>2024-10-20</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2022/06/22/balinese-dancers.html</loc>
+    <lastmod>2022-06-22</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2022/06/19/new-york-city-subway.html</loc>
+    <lastmod>2022-06-19</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2022/06/10/okapi-bm25.html</loc>
+    <lastmod>2022-06-10</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2020/11/04/data-intensive-maps.html</loc>
+    <lastmod>2020-11-04</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2020/03/28/tensorflow-serving-elixir.html</loc>
+    <lastmod>2020-03-28</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2019/12/21/behaviours-and-dynamic-dispatch.html</loc>
+    <lastmod>2019-12-21</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2019/11/11/learning-rust.html</loc>
+    <lastmod>2019-11-11</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2019/07/22/exavier-mutation-testing-elixir.html</loc>
+    <lastmod>2019-07-22</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2019/05/26/exunit-deep-dive.html</loc>
+    <lastmod>2019-05-26</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2019/03/10/elixir-nifs.html</loc>
+    <lastmod>2019-03-10</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2018/04/03/bit-by-bit.html</loc>
+    <lastmod>2018-04-03</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2017/10/11/monolith-the-breaking.html</loc>
+    <lastmod>2017-10-11</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2015/07/29/a-case-for-trailing-commas.html</loc>
+    <lastmod>2015-07-29</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2015/03/01/screwdrivers-and-handsaws.html</loc>
+    <lastmod>2015-03-01</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2015/01/25/mocking-mongoid-creation-times.html</loc>
+    <lastmod>2015-01-25</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2015/01/11/debugging-ruby.html</loc>
+    <lastmod>2015-01-11</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2015/01/03/chameleon-character.html</loc>
+    <lastmod>2015-01-03</lastmod>
+  </url>
+
+  <url>
+    <loc>https://dnlserrano.dev/2014/12/29/yo-planet.html</loc>
+    <lastmod>2014-12-29</lastmod>
+  </url>
+
+</urlset>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0b0e14" id="meta-theme-color">
+    <title>Learning Rust - dnlserrano</title>
+    <meta name="description" content="my intro to the language">
+    
+    <link rel="canonical" href="https://dnlserrano.dev/2019/11/11/learning-rust.html">
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    <link rel="alternate" type="application/rss+xml" title="dnlserrano essays" href="/feed.xml">
+    <link rel="alternate" type="text/plain" title="LLM-friendly index" href="/llms.txt">
+
+    <meta property="og:site_name" content="dnlserrano">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Learning Rust">
+    <meta property="og:description" content="my intro to the language">
+    <meta property="og:url" content="https://dnlserrano.dev/2019/11/11/learning-rust.html">
+    <meta property="og:image" content="https://dnlserrano.dev/img/covers/post-learning-rust.webp">
+    <meta property="article:published_time" content="2019-11-11">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:creator" content="@dnlserrano">
+    <meta name="twitter:title" content="Learning Rust">
+    <meta name="twitter:description" content="my intro to the language">
+    <meta name="twitter:image" content="https://dnlserrano.dev/img/covers/post-learning-rust.webp">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&amp;family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/syntax.css">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("theme") === "light") {
+                    document.documentElement.setAttribute("data-theme", "light");
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Learning Rust","description":"my intro to the language","datePublished":"2019-11-11T08:44:00","dateModified":"2019-11-11T08:44:00","url":"https://dnlserrano.dev/2019/11/11/learning-rust.html","mainEntityOfPage":"https://dnlserrano.dev/2019/11/11/learning-rust.html","author":{"@type":"Person","name":"Daniel Serrano","url":"https://dnlserrano.dev"},"publisher":{"@type":"Person","name":"Daniel Serrano","url":"https://dnlserrano.dev"},"wordCount":1496,"image":"https://dnlserrano.dev/img/covers/post-learning-rust.webp"}</script>
+    <script>
+      if (document.location.hostname.search("dnlserrano") !== -1) {
+        (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+        (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+        m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+        })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+        ga('create', 'UA-51737462-1', 'auto');
+        ga('send', 'pageview');
+      }
+    </script>
+</head>
+<body class="is-post">
+    <a class="skip-link mono" href="#main">skip to content</a>
+    <div class="tui-shell">
+        <header class="tui-topbar">
+            <div class="topbar-main">
+                <a class="brand mono" href="/" aria-label="dnlserrano home">
+                    <span class="brand-prompt">~/</span>dnlserrano<span class="brand-cursor" aria-hidden="true">▌</span>
+                </a>
+                <nav class="tui-nav mono" aria-label="Main navigation">
+                    <a href="/" class="active" aria-current="page">essays</a>
+                    <a href="/about.html">about</a>
+                    <a href="/talks.html">talks</a>
+                    <a href="/feed.xml">rss</a>
+                </nav>
+                <button class="theme-toggle mono" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
+                    <span class="theme-icon" aria-hidden="true">◐</span>
+                    <span id="theme-label">light</span>
+                </button>
+            </div>
+        </header>
+
+        <main id="main" class="tui-main">
+
+<article class="essay">
+    <header class="essay-header">
+        <nav class="breadcrumb mono" aria-label="Breadcrumb">
+            <a href="/">~/essays</a><span aria-hidden="true">/</span><span>2019/11/11/learning-rust.html</span>
+        </nav>
+        <h1 class="essay-title">Learning Rust</h1>
+        <p class="essay-subtitle">my intro to the language</p>
+        <div class="essay-meta mono">
+            <time datetime="2019-11-11">November 11, 2019</time>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>Daniel Serrano</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>7 min read</span>
+        </div>
+    </header>
+
+    
+    <figure class="essay-cover">
+        <img src="/img/covers/post-learning-rust.webp" alt="Cover image for Learning Rust" width="1600" height="900" fetchpriority="high" decoding="async">
+        <figcaption class="mono">photo by <a href="https://unsplash.com/@davidboca" target="_blank" rel="noopener noreferrer">David Boca</a></figcaption>
+    </figure>
+    
+
+    <div class="prose">
+        <p>I've been learning Rust lately. I have also got back to playing futsal with some friends. Weirdly enough, these two worlds intersected a few weeks ago. This is a summary of my experience learning Rust. Starting with reading about it <a href="https://blog.discordapp.com/using-rust-to-scale-elixir-for-11-million-concurrent-users-c6f19fc029d3">here</a> and <a href="https://hub.packtpub.com/rust-is-the-future-of-systems-programming-c-is-the-new-assembly-intel-principal-engineer-josh-triplett/">there</a>, eventually getting <a href="https://doc.rust-lang.org/book/">the book</a>, doing a Hackathon project at Onfido using it and then spinning up my own personal project as a way to further experiment with the language.</p>
+<p>At this point, Rust is a pretty well-known programming language. I remember one of the first blog posts that really caught my attention to the language appeared expectedly (given Rust started at Mozilla) in the <a href="https://hacks.mozilla.org/2017/11/entering-the-quantum-era-how-firefox-got-fast-again-and-where-its-going-to-get-faster/">Mozilla Hacks blog</a>. In this blog post, Lin Clark introduced Project Quantum. Rust was said to be &quot;a language that was free of [...] data races&quot;, and Servo (the browser engine developed in Rust at Mozilla) &quot;made full use of [...] fine-grained parallelism&quot;.</p>
+<p>Ever since that <em>&quot;first&quot;</em> blog post, lots of articles have been popping up more and more on popular aggregators like <a href="https://news.ycombinator.com">Hacker News</a> and <a href="https://lobste.rs">Lobsters</a>. And everytime, I would get that <a href="https://en.wikipedia.org/wiki/Fear_of_missing_out">FOMO</a> feeling. The tipping point came about when learning about more and more developers in the Elixir community which were looking at using Rust as a way to squeeze the most performance out of their resources. This was true for <a href="https://www.youtube.com/watch?v=F86JXaCPowo">Bleacher Report</a>, <a href="https://blog.discordapp.com/using-rust-to-scale-elixir-for-11-million-concurrent-users-c6f19fc029d3">Discord</a> and more recently <a href="https://twitter.com/ElixirTalk/status/1164549459134439424">SimpleBet</a>.</p>
+<h1>Starting out</h1>
+<p>To start out, I got the official book for <a href="https://www.amazon.com/Rust-Programming-Language-Covers-2018/dp/1718500440">&quot;The Rust Programming Language&quot;</a> and started reading it at the end of my summer vacations. I stopped for a while, and started thinking about ways I could actually practice what the book was preaching. My initial idea was to implement the <a href="https://en.wikipedia.org/wiki/Skip_list">Skip List</a> data structure in Rust. It's one of the most fun data structures around so I was excited about reading <a href="https://homepage.cs.uiowa.edu/~ghosh/skip.pdf">the paper that originally introduced it</a> and about the possiblity of implementing it in Rust, obviously!</p>
+<p>So I set out to do so. I installed <a href="https://rustup.rs/"><code>rustup</code></a>, started playing with <code>cargo</code> to generate my &quot;Hello, world!&quot; project and moved on to a bit of online tutorial reading about idiomatically writing singly linked lists in Rust. My co-worker <a href="https://tomforb.es">Tom Forbes</a>, who had also been reading about Rust, warned me it might not be an easy task for a first project, given this sort of data structure implementation usually comes with lots of reference handling and non-trivial ownership transfers as a consequence of Rust's ownership rules and borrow checking.</p>
+<p>Around the time this was happening, we had a Hackathon at <a href="https://onfido.com">Onfido</a>. My colleague <a href="https://caixinha.pt">Daniel Caixinha</a> suggested we tried to rewrite one of our machine learning services in Rust, as a way to experiment with the language. He got me and Tom excited, and soon we were a team of 8 trying to actually re-write two microservices instead of just one. Having that much people on board was great. We got to feel different pain points for people more used to one or more of VM-backed, garbage collected and dynamically typed languages. I definitely felt it too. In the end, we completed the re-write of one of the projects, which allowed us to experiment with <a href="https://rocket.rs/">Rocket</a>, <a href="https://serde.rs/">Serde</a> and the <a href="https://github.com/tensorflow/rust">Rust bindings for Tensorflow</a>. It was a great feeling, to have a working version of something after only 2 days of hacking, when the majority of people had not yet programmed a single line of Rust.</p>
+<p>After the Hackathon, I got back to the singly linked lists. I was having to dwelve into <code>Box</code>, lifetimes and lots of... I had been warned... ownership transfers. While it made sense, given the language's constraints optimise for safety (while trying to not compromise on speed), it didn't <em>feel right</em>.</p>
+<p>But I found hope.</p>
+<p>One of my personal Rust heroes is <a href="https://github.com/BurntSushi">Andrew Gallant</a>. He's the maintainer of a number of cool projects like <a href="https://github.com/BurntSushi/ripgrep"><code>ripgrep</code></a>, <a href="https://github.com/BurntSushi/xsv"><code>xsv</code></a> and <a href="https://github.com/rust-lang/regex"><code>rust-lang/regex</code></a>. These are projects <a href="https://blog.burntsushi.net/ripgrep/">known for their performance</a>. As good candidates for role-model projects, I went looking around the code. It looked so much cleaner than the stuff I was having to do to make a singly linked list work. 😭 Was I looking at idiomatic Rust code? Error handling with the <a href="https://doc.rust-lang.org/std/result/"><code>Result</code></a> type, structs with well-defined fields and mostly primitive or <em>user-defined</em> types, almost never needing to explicitly set lifetimes (thanks to the <a href="https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html?highlight=elision#lifetime-elision"><em>lifetime elision rules</em></a>).</p>
+<h1>Having fun</h1>
+<p>Shortly after this, my co-worker Tom kept working on his <a href="https://github.com/orf/git-workspace">personal project</a>, and he <a href="https://tomforb.es/i-hope-i-hate-this-code-one-day/">blogged</a> about the sense of <em>fun</em> one should thrive for when learning a new programming language.</p>
+<p>While skip lists are fun (I highly recommend you reading the paper about them, and particularly understanding the trade-offs when comparing to other data structures), it didn't feel like the right project to continue pursuing in light of the conflicting goals I had: learning the language, not getting sucked into premature optimisation details, and <em>having fun</em>!</p>
+<p>One way I was having fun outside of programming, was by playing <a href="https://en.wikipedia.org/wiki/Five-a-side_football">five-a-side football</a> with a group of friends. We usually play at <em>Estádio Universitário de Lisboa</em> and the way I book the football or futsal pitch is by filling in an online form that sends an e-mail with my booking details. Everytime, wherever I am, I need to fill in the same details over and over again. Other than the day, everything is exactly the same: my name, fiscal number, phone number, e-mail, booking hours, preferred pitch, etc. One way to automate this would be to get a template of the absolutely necessary information for a booking, and have a way to submit that info without needing to go about writing it all down in the form ourselves.</p>
+<p>I settled on inspecting the POST request. I now had a list of query string parameters where the information for the booking lived. I had the endpoint, and some headers and fields I wasn't sure about. But that was enough to get going. I put my Rust belt on. Created some structs. Springled some <a href="https://github.com/serde-rs/serde"><code>serde</code></a> magic on top of them for easy serialisation to various different outputs (e.g., <a href="https://github.com/serde-rs/json">JSON</a>, <a href="https://github.com/samscott89/serde_qs">query string</a>, <a href="https://github.com/dtolnay/serde-yaml">YAML</a>, etc.).</p>
+<p>At this point, I was ready to hard-code some values to fill in the structs, but I didn't have a way to perform an actual request yet. And so, <a href="https://github.com/algesten/ureq"><code>ureq</code></a> came to the resque. When I started using it, async-await <a href="https://blog.rust-lang.org/2019/11/07/Async-await-stable.html">hadn't landed in stable Rust yet</a>, and the <code>ureq</code> library provided an intuitive sync approach to HTTP request/response handling. It was also more than enough for what I was trying to achieve. Or so I thought...</p>
+<p>Because <code>std::net::ToSocketAddrs</code> used by <code>ureq</code> might return IPv4 or IPv6 addresses, and because the website we try to contact is not fully IPv6 ready, I needed to hack a way to set a preferred IP version in order to prioritise IPv4 on demand. You can find that <a href="https://github.com/dnlserrano/ureq/commit/289d7f592660d2fc954636b6ca85cf16c4c84ec0">here</a>.</p>
+<p>When doing the first couple of live requests (I was using a <a href="http://github.com/sinatra/sinatra"><code>sinatra</code></a> Ruby mock server in the beginning), I couldn't really get a successful e-mail back, although I was seeing 200 responses from the server. Apparently, the form just kept returning 200 even when it didn't actually accept the request. After tinkering a bit with it, I understood this was actually a Drupal form that relied on two <em>&quot;special&quot;</em> fields: <code>form_id</code> and <code>form_build_id</code>, which were fetched from the DOM of the retrieved form web page. This helps prevent basic replay attacks as well as <a href="https://en.wikipedia.org/wiki/Cross-site_request_forgery#Synchronizer_token_pattern">CSRF</a>. So now I needed to scrape the retrieved web page.</p>
+<p>For scraping, I resorted again to a well-supported library in Rust. <a href="https://github.com/programble/scraper"><code>scraper</code></a> did the trick here. It has a nice API for selecting DOM nodes and searching in them. This was all I needed to fetch the <code>form_id</code> and <code>form_build_id</code> from the DOM. Cool. Now I could make an actual request. After a few submissions with invalid input (e.g., phone numbers can't have spaces in them), I got it working as expected.</p>
+<p>I brushed it up with a nice looking CLI with two distinct forms of input. You can either use a list of option arguments for each field to send as part of the request, or use a YAML configuration file with the necessary form data. For YAML deserialisation, <code>serde</code> was used again, via <code>serde_yaml</code>. CLI functionality was achieved using the well-known <a href="https://github.com/clap-rs/clap"><code>clap</code></a> Rust library, which even allows you to use a YAML file to describe your CLI options.</p>
+<p>I called it <a href="https://github.com/dnlserrano/futbladaj"><code>futbladaj</code></a>.</p>
+<p>There are still lots of improvements to make. If I think I'll keep having fun doing those, I might get back to this project. Otherwise, I'll just move on to something else. It was fun and it served its purpose well. Rust is nice. It is fun. It's also rigid but with that rigidity comes power. Power to not fail miserably in production. Power to perform. If not in Rust, at least in futsal!</p>
+
+    </div>
+
+    <nav class="post-nav" aria-label="Essay navigation">
+        
+        <a class="post-nav-link older" href="/2019/07/22/exavier-mutation-testing-elixir.html">
+            <span class="mono nav-kicker">← older</span>
+            <span class="nav-title">Mutation testing in Elixir</span>
+        </a>
+        
+        
+        <a class="post-nav-link newer" href="/2019/12/21/behaviours-and-dynamic-dispatch.html">
+            <span class="mono nav-kicker">newer →</span>
+            <span class="nav-title">Behaviours and <br/>Dynamic dispatch</span>
+        </a>
+        
+    </nav>
+</article>
+
+        </main>
+
+        <footer class="tui-footer mono">
+            <div class="footer-bar">
+                <span class="footer-path">~/dnlserrano</span>
+                <nav class="footer-links" aria-label="Elsewhere">
+                    
+                    <a href="https://github.com/dnlserrano" target="_blank" rel="noopener noreferrer">github</a>
+                    
+                    <a href="https://twitter.com/dnlserrano" target="_blank" rel="noopener noreferrer">twitter</a>
+                    
+                    <a href="https://linkedin.com/in/danieljdserrano" target="_blank" rel="noopener noreferrer">linkedin</a>
+                    
+                    <a href="https://news.ycombinator.com/user?id=dnlserrano" target="_blank" rel="noopener noreferrer">hackernews</a>
+                    
+                    <a href="https://huggingface.co/dnlserrano" target="_blank" rel="noopener noreferrer">huggingface</a>
+                    
+                    <a href="/feed.xml">rss</a>
+                    
+                </nav>
+            </div>
+            <div class="footer-meta">
+                <span>&copy; 2027 Daniel Serrano</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/llms.txt">llms.txt</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/sitemap.xml">sitemap</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>built static, no build pipeline</span>
+            </div>
+        </footer>
+    </div>
+    <script src="/js/theme.js" defer></script>
+    
+</body>
+</html>

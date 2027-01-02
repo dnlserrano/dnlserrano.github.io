@@ -1,41 +1,492 @@
----
-layout: page
-visibility: visible
-title: "tech essays"
-header-img: "img/home.jpg"
-header-img-author-name: Meg Johnson
-header-img-author-url: "https://www.flickr.com/photos/meg_johnson/"
----
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0b0e14" id="meta-theme-color">
+    <title>tech essays - dnlserrano</title>
+    <meta name="description" content="Tech essays by Daniel Serrano on software, systems, and the occasional rabbit hole.">
+    
+    <link rel="canonical" href="https://dnlserrano.dev/">
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    <link rel="alternate" type="application/rss+xml" title="dnlserrano essays" href="/feed.xml">
+    <link rel="alternate" type="text/plain" title="LLM-friendly index" href="/llms.txt">
 
-{% for post in paginator.posts %}
-<div class="post-preview">
-    <a href="{{ post.url | prepend: site.baseurl }}">
-        <h2 class="post-title">
-            {{ post.title }}
-        </h2>
-        {% if post.subtitle %}
-        <h3 class="post-subtitle">
-            {{ post.subtitle }}
-        </h3>
-        {% endif %}
-    </a>
-    <p class="post-meta">{{ post.date | date: "%B %-d, %Y" }}</p>
-</div>
-<hr>
-{% endfor %}
+    <meta property="og:site_name" content="dnlserrano">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="tech essays">
+    <meta property="og:description" content="Tech essays by Daniel Serrano on software, systems, and the occasional rabbit hole.">
+    <meta property="og:url" content="https://dnlserrano.dev/">
+    <meta property="og:image" content="https://dnlserrano.dev/img/covers/home.webp">
+    
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:creator" content="@dnlserrano">
+    <meta name="twitter:title" content="tech essays">
+    <meta name="twitter:description" content="Tech essays by Daniel Serrano on software, systems, and the occasional rabbit hole.">
+    <meta name="twitter:image" content="https://dnlserrano.dev/img/covers/home.webp">
 
-<!-- Pager -->
-{% if paginator.total_pages > 1 %}
-<ul class="pager">
-    {% if paginator.previous_page %}
-    <li class="previous">
-        <a href="{{ paginator.previous_page_path | prepend: site.baseurl | replace: '//', '/' }}">&larr; Newer Posts</a>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&amp;family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/syntax.css">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("theme") === "light") {
+                    document.documentElement.setAttribute("data-theme", "light");
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"dnlserrano","url":"https://dnlserrano.dev/","description":"Tech essays by Daniel Serrano on software, systems, and the occasional rabbit hole.","author":{"@type":"Person","name":"Daniel Serrano","url":"https://dnlserrano.dev"}}</script>
+    <script>
+      if (document.location.hostname.search("dnlserrano") !== -1) {
+        (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+        (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+        m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+        })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+        ga('create', 'UA-51737462-1', 'auto');
+        ga('send', 'pageview');
+      }
+    </script>
+</head>
+<body class="">
+    <a class="skip-link mono" href="#main">skip to content</a>
+    <div class="tui-shell">
+        <header class="tui-topbar">
+            <div class="topbar-main">
+                <a class="brand mono" href="/" aria-label="dnlserrano home">
+                    <span class="brand-prompt">~/</span>dnlserrano<span class="brand-cursor" aria-hidden="true">▌</span>
+                </a>
+                <nav class="tui-nav mono" aria-label="Main navigation">
+                    <a href="/" class="active" aria-current="page">essays</a>
+                    <a href="/about.html">about</a>
+                    <a href="/talks.html">talks</a>
+                    <a href="/feed.xml">rss</a>
+                </nav>
+                <button class="theme-toggle mono" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
+                    <span class="theme-icon" aria-hidden="true">◐</span>
+                    <span id="theme-label">light</span>
+                </button>
+            </div>
+        </header>
+
+        <main id="main" class="tui-main">
+
+<section class="home-hero">
+    <div class="hero-copy">
+        <p class="prompt-line mono"><span class="prompt">$</span> whoami --short</p>
+        <h1 class="page-title">tech essays</h1>
+        <p class="hero-lede">Tech essays by Daniel Serrano on software, systems, and the occasional rabbit hole.</p>
+        <p class="prompt-line mono"><span class="prompt">$</span> ls -t ~/essays <span class="prompt-muted">-- 20 files</span></p>
+    </div>
+    
+    <figure class="hero-cover">
+        <img src="/img/covers/home.webp" alt="" width="1600" height="1000" fetchpriority="high" decoding="async">
+        <figcaption class="mono">photo by <a href="https://www.flickr.com/photos/meg_johnson/" target="_blank" rel="noopener noreferrer">Meg Johnson</a></figcaption>
+    </figure>
+    
+</section>
+
+<ol class="essay-list" aria-label="Essays">
+    
+    <li>
+        <a class="essay-row" href="/2024/12/31/monk-scale.html">
+            <span class="essay-index mono" aria-hidden="true">01</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2024-12-31">December 31, 2024</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>9 min</span>
+                </span>
+                <span class="essay-title">Monk scale</span>
+                <span class="essay-subtitle">towards improving skin tone bias</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-monk-scale.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
     </li>
-    {% endif %}
-    {% if paginator.next_page %}
-    <li class="next">
-        <a href="{{ paginator.next_page_path | prepend: site.baseurl | replace: '//', '/' }}">Older Posts &rarr;</a>
+    
+    <li>
+        <a class="essay-row" href="/2024/10/20/when-machines-could-see-you.html">
+            <span class="essay-index mono" aria-hidden="true">02</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2024-10-20">October 20, 2024</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>6 min</span>
+                </span>
+                <span class="essay-title">When machines could see you</span>
+                <span class="essay-subtitle">Viola-Jones as a predecessor to Hinton&#39;s AI revolution</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-when-machines-could-see-you.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
     </li>
-    {% endif %}
-</ul>
-{% endif %}
+    
+    <li>
+        <a class="essay-row" href="/2022/06/22/balinese-dancers.html">
+            <span class="essay-index mono" aria-hidden="true">03</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2022-06-22">June 22, 2022</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>2 min</span>
+                </span>
+                <span class="essay-title">Balinese dancers</span>
+                <span class="essay-subtitle">and their influence on cryptography</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-balinese-dancers.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2022/06/19/new-york-city-subway.html">
+            <span class="essay-index mono" aria-hidden="true">04</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2022-06-19">June 19, 2022</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>2 min</span>
+                </span>
+                <span class="essay-title">New York city subway</span>
+                <span class="essay-subtitle">a perfect abstraction for skip lists</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-new-york-city-subway.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2022/06/10/okapi-bm25.html">
+            <span class="essay-index mono" aria-hidden="true">05</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2022-06-10">June 10, 2022</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>2 min</span>
+                </span>
+                <span class="essay-title">Okapi BM25</span>
+                <span class="essay-subtitle">a bit of the history and concepts behind TF/IDF</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-okapi-bm25.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2020/11/04/data-intensive-maps.html">
+            <span class="essay-index mono" aria-hidden="true">06</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2020-11-04">November 4, 2020</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>2 min</span>
+                </span>
+                <span class="essay-title">Data Intensive maps</span>
+                <span class="essay-subtitle">an amusing cherry on top of a great book</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-data-intensive-maps.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2020/03/28/tensorflow-serving-elixir.html">
+            <span class="essay-index mono" aria-hidden="true">07</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2020-03-28">March 28, 2020</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>6 min</span>
+                </span>
+                <span class="essay-title">Tensorflow Serving in Elixir</span>
+                <span class="essay-subtitle">teaching Elixir how to guess hand-written digits</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-tensorflow-serving-elixir.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2019/12/21/behaviours-and-dynamic-dispatch.html">
+            <span class="essay-index mono" aria-hidden="true">08</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2019-12-21">December 21, 2019</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>2 min</span>
+                </span>
+                <span class="essay-title">Behaviours and <br/>Dynamic dispatch</span>
+                <span class="essay-subtitle">making way for the template method pattern</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-behaviours-and-dynamic-dispatch.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2019/11/11/learning-rust.html">
+            <span class="essay-index mono" aria-hidden="true">09</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2019-11-11">November 11, 2019</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>7 min</span>
+                </span>
+                <span class="essay-title">Learning Rust</span>
+                <span class="essay-subtitle">my intro to the language</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-learning-rust.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2019/07/22/exavier-mutation-testing-elixir.html">
+            <span class="essay-index mono" aria-hidden="true">10</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2019-07-22">July 22, 2019</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>5 min</span>
+                </span>
+                <span class="essay-title">Mutation testing in Elixir</span>
+                <span class="essay-subtitle">introducing exavier</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-exavier-mutation-testing-elixir.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2019/05/26/exunit-deep-dive.html">
+            <span class="essay-index mono" aria-hidden="true">11</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2019-05-26">May 26, 2019</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>11 min</span>
+                </span>
+                <span class="essay-title">ExUnit Deep Dive</span>
+                <span class="essay-subtitle">through the looking-glass</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-exunit-deep-dive.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2019/03/10/elixir-nifs.html">
+            <span class="essay-index mono" aria-hidden="true">12</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2019-03-10">March 10, 2019</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>9 min</span>
+                </span>
+                <span class="essay-title">Playing with FFmpeg C code in Elixir</span>
+                <span class="essay-subtitle">using NIFs to segfault the BEAM</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-elixir-nifs.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2018/04/03/bit-by-bit.html">
+            <span class="essay-index mono" aria-hidden="true">13</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2018-04-03">April 3, 2018</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>3 min</span>
+                </span>
+                <span class="essay-title">Bit by bit</span>
+                <span class="essay-subtitle">how I improved my vim workflow this past week</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-bit-by-bit.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2017/10/11/monolith-the-breaking.html">
+            <span class="essay-index mono" aria-hidden="true">14</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2017-10-11">October 11, 2017</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>12 min</span>
+                </span>
+                <span class="essay-title">Monolith: The Breaking</span>
+                <span class="essay-subtitle">my talk at PixelsCamp</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-monolith-the-breaking.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2015/07/29/a-case-for-trailing-commas.html">
+            <span class="essay-index mono" aria-hidden="true">15</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2015-07-29">July 29, 2015</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>5 min</span>
+                </span>
+                <span class="essay-title">A Case for Trailing Commas</span>
+                <span class="essay-subtitle">advantages of a modest pattern</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-a-case-for-trailing-commas.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2015/03/01/screwdrivers-and-handsaws.html">
+            <span class="essay-index mono" aria-hidden="true">16</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2015-03-01">March 1, 2015</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>3 min</span>
+                </span>
+                <span class="essay-title">Screwdrivers and Handsaws</span>
+                <span class="essay-subtitle">my do-it-fast-do-it-good toolbox</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-screwdrivers-and-handsaws.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2015/01/25/mocking-mongoid-creation-times.html">
+            <span class="essay-index mono" aria-hidden="true">17</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2015-01-25">January 25, 2015</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>5 min</span>
+                </span>
+                <span class="essay-title">Mocking Mongoid Creation Times</span>
+                <span class="essay-subtitle">because sometimes you just have to</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-mocking-mongoid-creation-times.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2015/01/11/debugging-ruby.html">
+            <span class="essay-index mono" aria-hidden="true">18</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2015-01-11">January 11, 2015</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>4 min</span>
+                </span>
+                <span class="essay-title">Debugging Ruby</span>
+                <span class="essay-subtitle">killing puts one pry at a time</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-debugging-ruby.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2015/01/03/chameleon-character.html">
+            <span class="essay-index mono" aria-hidden="true">19</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2015-01-03">January 3, 2015</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>4 min</span>
+                </span>
+                <span class="essay-title">Chameleon Character</span>
+                <span class="essay-subtitle">the horrible truth behind the non-breaking space</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-chameleon-character.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+    <li>
+        <a class="essay-row" href="/2014/12/29/yo-planet.html">
+            <span class="essay-index mono" aria-hidden="true">20</span>
+            <span class="essay-body">
+                <span class="essay-meta mono">
+                    <time datetime="2014-12-29">December 29, 2014</time>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>1 min</span>
+                </span>
+                <span class="essay-title">Yo Planet!</span>
+                <span class="essay-subtitle">hello world</span>
+            </span>
+            
+            <img class="essay-thumb" src="/img/thumbs/post-yo-planet.webp" alt="" loading="lazy" decoding="async" width="144" height="96">
+            
+        </a>
+    </li>
+    
+</ol>
+
+        </main>
+
+        <footer class="tui-footer mono">
+            <div class="footer-bar">
+                <span class="footer-path">~/dnlserrano</span>
+                <nav class="footer-links" aria-label="Elsewhere">
+                    
+                    <a href="https://github.com/dnlserrano" target="_blank" rel="noopener noreferrer">github</a>
+                    
+                    <a href="https://twitter.com/dnlserrano" target="_blank" rel="noopener noreferrer">twitter</a>
+                    
+                    <a href="https://linkedin.com/in/danieljdserrano" target="_blank" rel="noopener noreferrer">linkedin</a>
+                    
+                    <a href="https://news.ycombinator.com/user?id=dnlserrano" target="_blank" rel="noopener noreferrer">hackernews</a>
+                    
+                    <a href="https://huggingface.co/dnlserrano" target="_blank" rel="noopener noreferrer">huggingface</a>
+                    
+                    <a href="/feed.xml">rss</a>
+                    
+                </nav>
+            </div>
+            <div class="footer-meta">
+                <span>&copy; 2027 Daniel Serrano</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/llms.txt">llms.txt</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/sitemap.xml">sitemap</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>built static, no build pipeline</span>
+            </div>
+        </footer>
+    </div>
+    <script src="/js/theme.js" defer></script>
+    
+</body>
+</html>

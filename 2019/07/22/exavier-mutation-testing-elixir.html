@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0b0e14" id="meta-theme-color">
+    <title>Mutation testing in Elixir - dnlserrano</title>
+    <meta name="description" content="introducing exavier">
+    
+    <link rel="canonical" href="https://dnlserrano.dev/2019/07/22/exavier-mutation-testing-elixir.html">
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    <link rel="alternate" type="application/rss+xml" title="dnlserrano essays" href="/feed.xml">
+    <link rel="alternate" type="text/plain" title="LLM-friendly index" href="/llms.txt">
+
+    <meta property="og:site_name" content="dnlserrano">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Mutation testing in Elixir">
+    <meta property="og:description" content="introducing exavier">
+    <meta property="og:url" content="https://dnlserrano.dev/2019/07/22/exavier-mutation-testing-elixir.html">
+    <meta property="og:image" content="https://dnlserrano.dev/img/covers/post-exavier-mutation-testing-elixir.webp">
+    <meta property="article:published_time" content="2019-07-22">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:creator" content="@dnlserrano">
+    <meta name="twitter:title" content="Mutation testing in Elixir">
+    <meta name="twitter:description" content="introducing exavier">
+    <meta name="twitter:image" content="https://dnlserrano.dev/img/covers/post-exavier-mutation-testing-elixir.webp">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&amp;family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/syntax.css">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("theme") === "light") {
+                    document.documentElement.setAttribute("data-theme", "light");
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Mutation testing in Elixir","description":"introducing exavier","datePublished":"2019-07-22T12:19:00","dateModified":"2019-07-22T12:19:00","url":"https://dnlserrano.dev/2019/07/22/exavier-mutation-testing-elixir.html","mainEntityOfPage":"https://dnlserrano.dev/2019/07/22/exavier-mutation-testing-elixir.html","author":{"@type":"Person","name":"Daniel Serrano","url":"https://dnlserrano.dev"},"publisher":{"@type":"Person","name":"Daniel Serrano","url":"https://dnlserrano.dev"},"wordCount":907,"image":"https://dnlserrano.dev/img/covers/post-exavier-mutation-testing-elixir.webp"}</script>
+    <script>
+      if (document.location.hostname.search("dnlserrano") !== -1) {
+        (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+        (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+        m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+        })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+        ga('create', 'UA-51737462-1', 'auto');
+        ga('send', 'pageview');
+      }
+    </script>
+</head>
+<body class="is-post">
+    <a class="skip-link mono" href="#main">skip to content</a>
+    <div class="tui-shell">
+        <header class="tui-topbar">
+            <div class="topbar-main">
+                <a class="brand mono" href="/" aria-label="dnlserrano home">
+                    <span class="brand-prompt">~/</span>dnlserrano<span class="brand-cursor" aria-hidden="true">▌</span>
+                </a>
+                <nav class="tui-nav mono" aria-label="Main navigation">
+                    <a href="/" class="active" aria-current="page">essays</a>
+                    <a href="/about.html">about</a>
+                    <a href="/talks.html">talks</a>
+                    <a href="/feed.xml">rss</a>
+                </nav>
+                <button class="theme-toggle mono" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
+                    <span class="theme-icon" aria-hidden="true">◐</span>
+                    <span id="theme-label">light</span>
+                </button>
+            </div>
+        </header>
+
+        <main id="main" class="tui-main">
+
+<article class="essay">
+    <header class="essay-header">
+        <nav class="breadcrumb mono" aria-label="Breadcrumb">
+            <a href="/">~/essays</a><span aria-hidden="true">/</span><span>2019/07/22/exavier-mutation-testing-elixir.html</span>
+        </nav>
+        <h1 class="essay-title">Mutation testing in Elixir</h1>
+        <p class="essay-subtitle">introducing exavier</p>
+        <div class="essay-meta mono">
+            <time datetime="2019-07-22">July 22, 2019</time>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>Daniel Serrano</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>5 min read</span>
+        </div>
+    </header>
+
+    
+    <figure class="essay-cover">
+        <img src="/img/covers/post-exavier-mutation-testing-elixir.webp" alt="Cover image for Mutation testing in Elixir" width="1600" height="900" fetchpriority="high" decoding="async">
+        <figcaption class="mono">photo by <a href="https://unsplash.com/@lurm" target="_blank" rel="noopener noreferrer">Adrien Converse</a></figcaption>
+    </figure>
+    
+
+    <div class="prose">
+        <p>I first heard about mutation testing when attending a Ruby meetup here in Lisbon. At the time <a href="https://twitter.com/tadassce">Tadas</a> presentation focused on <a href="https://github.com/mbj/mutant"><code>mutant</code></a>, <strong>the</strong> Ruby library for mutation testing by <a href="https://twitter.com/_m_b_j_">mbj</a>.</p>
+<p>It sounded fun, but not very practical. I think that was because I didn't understand the full scope, goals and philosophy, so to speak, of mutation testing. This post will help explore mutation testing and why Elixir is a good candidate to give it a shot. I will then introduce a library I've been working on <a href="https://github.com/dnlserrano/exavier"><code>exavier</code></a> which aims to provide a full-blown mutation testing framework for Elixir.</p>
+<p>It's still very early days, it may be haunted by major design flaws, stupid ideas and this blog post also serves a bit as a call for help. If you're out there reading and you think mutation testing might be your thing and you want to help, hit me up <a href="https://twitter.com/dnlserrano">@dnlserrano</a> or <a href="https://github.com/dnlserrano/exavier">open a PR</a>.</p>
+<h1>What is mutation testing?</h1>
+<p>Let's take a step back and discuss what exactly all of this is. Mutation testing is a software testing technique to ensure quality in your tests whereby one runs the same set of unit tests multiple times, making different small changes (mutations) to the source code under test each time. The intuition behind it is easy: if the same green tests you had continue to be green after you've applied the mutations on the original source code, then something must be off.</p>
+<p>Consider the following example of a simple <code>even?/1</code> function that checks if a given number is even:</p>
+<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">HelloWorld</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">even?</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="n">rem</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span>
+<span class="k">end</span>
+</code></pre>
+<p>We could think of adding this simple test:</p>
+<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">HelloWorldTest</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="kn">use</span><span class="w"> </span><span class="nc">ExUnit.Case</span><span class="p">,</span><span class="w"> </span><span class="ss">async</span><span class="p">:</span><span class="w"> </span><span class="no">true</span>
+
+<span class="w">  </span><span class="na">@subject</span><span class="w"> </span><span class="nc">HelloWorld</span>
+
+<span class="w">  </span><span class="n">test</span><span class="w"> </span><span class="s2">&quot;when even&quot;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="n">assert</span><span class="w"> </span><span class="na">@subject</span><span class="o">.</span><span class="n">even?</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="no">true</span>
+<span class="w">  </span><span class="k">end</span>
+<span class="k">end</span>
+</code></pre>
+<p>With this, we're testing a basic case of an even number. Good, right?</p>
+<p>Imagine we now <em>mutate</em> the original code to the following:</p>
+<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">HelloWorld</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="kd">def</span><span class="w"> </span><span class="n">even?</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="n">rem</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="c1"># == replaced by &gt;=</span>
+<span class="k">end</span>
+</code></pre>
+<p>Our test will still be green given <code>rem(2, 2)</code> yields <code>0</code>, which is of course still <em>greater than or equal to</em> (<code>&gt;=</code>) <code>0</code>.</p>
+<p>This is what we refer to as a &quot;live mutant&quot;. Code is changed, but the test still passes. For each test you run, which will contain a given mutation, you register if it passed (generated a live mutant) or failed (mutant is successfully killed). This will be important for actually using mutation testing in practice, which I will address later on in this post.</p>
+<p>So, we changed our source code, and the test still passes. This says something about our tests. In this case in particular, it tells us we're not considering a scenario in which, the remainder of 2 being greater than 0, the return of the function should be <code>false</code> rather than <code>true</code>. If you think about what it means for a second, turns out we forgot to test the &quot;odd cases&quot;:</p>
+<pre class="highlight"><code class="language-elixir"><span class="kd">defmodule</span><span class="w"> </span><span class="nc">HelloWorldTest</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="kn">use</span><span class="w"> </span><span class="nc">ExUnit.Case</span><span class="p">,</span><span class="w"> </span><span class="ss">async</span><span class="p">:</span><span class="w"> </span><span class="no">true</span>
+
+<span class="w">  </span><span class="na">@subject</span><span class="w"> </span><span class="nc">HelloWorld</span>
+
+<span class="w">  </span><span class="n">test</span><span class="w"> </span><span class="s2">&quot;when even&quot;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="n">assert</span><span class="w"> </span><span class="na">@subject</span><span class="o">.</span><span class="n">even?</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="no">true</span>
+<span class="w">  </span><span class="k">end</span>
+
+<span class="w">  </span><span class="n">test</span><span class="w"> </span><span class="s2">&quot;when odd&quot;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="n">assert</span><span class="w"> </span><span class="na">@subject</span><span class="o">.</span><span class="n">even?</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="no">false</span>
+<span class="w">  </span><span class="k">end</span>
+<span class="k">end</span>
+</code></pre>
+<p>Now one of the tests would still pass, but we'd have a new one that would fail. Summing it up, we have:</p>
+<ul>
+<li>1 live mutant
+<ul>
+<li>test &quot;when even&quot;, still passed after mutation</li>
+</ul>
+</li>
+<li>1 killed mutant
+<ul>
+<li>test &quot;when odd&quot;, failed after mutation</li>
+</ul>
+</li>
+</ul>
+<p>It means we had a killed mutant rate of 1/2, which translates to 50% &quot;mutation coverage.&quot;</p>
+<h3>Using mutation testing</h3>
+<p>Using mutation testing &quot;in the wild&quot; can translate into running it as part of your CI pipeline on every merge to <code>master</code>. Each time you do that, your unit tests will run. If they pass, you can run a mutation suite and verify that your mutation coverage is above a specified threshold (e.g., 70%). Other options may ideally be passed to the mutation testing framework you're using so you can further tweak your mutation test suite. Such configurations might involve excluding certain files from mutation testing, only running it for specified folders, modifying the default threshold value, etc.<sup>1</sup></p>
+<h1>exavier</h1>
+<p>I've implemented the ideas of mutation testing into an Elixir library I called <a href="https://github.com/dnlserrano/exavier"><code>exavier</code></a>. Its goal is to provide a full-blown mutation testing framework (think <code>ex_unit</code> for mutation testing with much worse performance and code quality at this point in time). You can run a set of mutation tests by doing:</p>
+<p><code>mix exavier.test</code></p>
+<p>The output would be something like the following:</p>
+<pre class="highlight"><code class="language-text">......................
+
+(...)
+
+16) test when infinity (Elixir.HelloWorldTest)
+  - if(y == :special) do
+  -   :yes
+  - else
+  -   :no
+  - end
+
+  + if(true) do
+  +   :yes
+  + else
+  +   :no
+  + end
+
+/Users/dnlserrano/Repos/exavier/test/hello_world_test.exs:10
+
+
+22 tests, 6 failed (mutants killed), 16 passed (mutants survived)
+27.27% mutation coverage
+</code></pre>
+<p>It reports each mutant that survived, alongside the mutation(s) made and shows an aggregate result of your mutation coverage.</p>
+<h2>Mutators</h2>
+<p>Mutators specify ways in which we can mutate the code. Currently we have 5 proof-of-concept mutators available in <code>exavier</code>. It should be easy to extend the library with other mutators or even have the possibility (soon) to run your own custom mutators that live only inside your specific code-base, if that's more your thing.</p>
+<p>Each mutator works by manipulating the <a href="https://en.wikipedia.org/wiki/Abstract_syntax_tree">AST</a> of Elixir code, and that's part of what makes Elixir such a great fit for trying to develop such a testing framework in this language. Having so many powerful tools around code and the structure of that code in the language, it seemed like an amazing opportunity that shouldn't be missed. That and the fact it was fun, of course.</p>
+<hr />
+<p>The library still needs a lot of work, particularly around adding more mutators and configurations. The major points I'd like to see tackled in the short-time are available in the <a href="https://github.com/dnlserrano/exavier#to-be-done">&quot;To be done&quot;</a> section of the project's README.</p>
+<p>I'd love to have some feedback about how you're using <code>exavier</code> and what we can, hopefully together as a community, do to make it better.</p>
+<p>Happy mutations! 🖖</p>
+<hr />
+<p><sup>1</sup> A very well-known issue in mutation testing is that of <a href="http://pitest.org/quickstart/basic_concepts/#equivalent-mutations">Equivalent Mutations</a>, which is out of the scope of this blog post.</p>
+
+    </div>
+
+    <nav class="post-nav" aria-label="Essay navigation">
+        
+        <a class="post-nav-link older" href="/2019/05/26/exunit-deep-dive.html">
+            <span class="mono nav-kicker">← older</span>
+            <span class="nav-title">ExUnit Deep Dive</span>
+        </a>
+        
+        
+        <a class="post-nav-link newer" href="/2019/11/11/learning-rust.html">
+            <span class="mono nav-kicker">newer →</span>
+            <span class="nav-title">Learning Rust</span>
+        </a>
+        
+    </nav>
+</article>
+
+        </main>
+
+        <footer class="tui-footer mono">
+            <div class="footer-bar">
+                <span class="footer-path">~/dnlserrano</span>
+                <nav class="footer-links" aria-label="Elsewhere">
+                    
+                    <a href="https://github.com/dnlserrano" target="_blank" rel="noopener noreferrer">github</a>
+                    
+                    <a href="https://twitter.com/dnlserrano" target="_blank" rel="noopener noreferrer">twitter</a>
+                    
+                    <a href="https://linkedin.com/in/danieljdserrano" target="_blank" rel="noopener noreferrer">linkedin</a>
+                    
+                    <a href="https://news.ycombinator.com/user?id=dnlserrano" target="_blank" rel="noopener noreferrer">hackernews</a>
+                    
+                    <a href="https://huggingface.co/dnlserrano" target="_blank" rel="noopener noreferrer">huggingface</a>
+                    
+                    <a href="/feed.xml">rss</a>
+                    
+                </nav>
+            </div>
+            <div class="footer-meta">
+                <span>&copy; 2027 Daniel Serrano</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/llms.txt">llms.txt</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <a href="/sitemap.xml">sitemap</a>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>built static, no build pipeline</span>
+            </div>
+        </footer>
+    </div>
+    <script src="/js/theme.js" defer></script>
+    
+</body>
+</html>
